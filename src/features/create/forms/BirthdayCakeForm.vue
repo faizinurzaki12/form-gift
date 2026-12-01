@@ -61,12 +61,12 @@
       <p v-if="selectedVideoId" class="selected-video">Video terpilih: {{ selectedVideoId }}</p>
     </div>
 
-    <BrutalButton type="submit" block>Buat Kue</BrutalButton>
+    <BrutalButton type="submit" :disabled="!canSubmit" block>Buat Kue</BrutalButton>
   </form>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import BrutalInput from '../../../components/ui/BrutalInput.vue'
 import BrutalButton from '../../../components/ui/BrutalButton.vue'
 import UploadDropzone from '../../../components/ui/UploadDropzone.vue'
@@ -82,6 +82,8 @@ const candleCount = ref(5)
 const cakeStyle = ref('classic')
 const imageFile = ref(null)
 const imagePreview = ref(null)
+
+const canSubmit = computed(() => recipientName.value.trim() && senderName.value.trim() && message.value.trim())
 const { uploading: imageUploading, upload: uploadImage } = useImageUpload()
 
 const searchQuery = ref('')
@@ -110,6 +112,7 @@ function applyPaste() {
 }
 
 async function onSubmit() {
+  if (!canSubmit.value) return
   let imageUrl = null
   if (imageFile.value) imageUrl = await uploadImage(imageFile.value)
 

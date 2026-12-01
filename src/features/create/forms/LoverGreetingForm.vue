@@ -10,12 +10,12 @@
       <label class="field__label">Foto (opsional)</label>
       <UploadDropzone :preview="imagePreview" @change="onFile" />
     </div>
-    <BrutalButton type="submit" :loading="uploading" block>Kirim Hadiah</BrutalButton>
+    <BrutalButton type="submit" :loading="uploading" :disabled="!canSubmit" block>Kirim Hadiah</BrutalButton>
   </form>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import BrutalInput from '../../../components/ui/BrutalInput.vue'
 import BrutalButton from '../../../components/ui/BrutalButton.vue'
 import UploadDropzone from '../../../components/ui/UploadDropzone.vue'
@@ -30,6 +30,8 @@ const imageFile = ref(null)
 const imagePreview = ref(null)
 const { uploading, upload } = useImageUpload()
 
+const canSubmit = computed(() => recipientName.value.trim() && senderName.value.trim() && message.value.trim())
+
 function onFile(file) {
   imageFile.value = file || null
   if (imageFile.value) imagePreview.value = URL.createObjectURL(imageFile.value)
@@ -37,6 +39,7 @@ function onFile(file) {
 }
 
 async function onSubmit() {
+  if (!canSubmit.value) return
   let imageUrl = null
   if (imageFile.value) imageUrl = await upload(imageFile.value)
 
