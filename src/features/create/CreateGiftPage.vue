@@ -6,14 +6,8 @@
       <p class="create-subtitle">{{ subtitle }}</p>
     </div>
 
-    <!-- Jika tipe photobooth, arahkan ke lobby photobooth -->
-    <div v-if="type === 'photobooth'" class="squircle-card" style="text-align:center;">
-      <p>Photobooth menggunakan kode ruangan.</p>
-      <router-link to="/photobooth" class="brutal-btn" style="margin-top:12px; display:inline-flex;">Buka Photobooth</router-link>
-    </div>
-
-    <!-- Form sesuai tipe -->
-    <SquircleCard class="form-card">
+    <!-- Form sesuai tipe (photobooth diarahkan via router redirect) -->
+    <SquircleCard v-if="type !== 'photobooth'" class="form-card">
       <component
         :is="formComponent"
         @submit="handleSubmit"

@@ -11,6 +11,10 @@ const routes = [
     component: () => import('../features/home/HomePage.vue'),
   },
   {
+    path: '/create/photobooth',
+    redirect: '/photobooth',
+  },
+  {
     path: '/create/:type',
     name: 'create',
     component: () => import('../features/create/CreateGiftPage.vue'),

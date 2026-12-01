@@ -13,7 +13,7 @@
         :title="g.title"
         :description="g.description"
         :color="g.color"
-        :to="`/create/${g.type}`"
+         :to="g.type === 'photobooth' ? '/photobooth' : `/create/${g.type}`"
       />
     </div>
   </section>
