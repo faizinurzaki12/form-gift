@@ -4,6 +4,31 @@
    Warna kustom diterapkan via CSS variables (--color-*).
    ============================================================ */
 
+/* ---- Card Layout Presets (global) ---- */
+.card-sharp .squircle-card,
+.card-sharp .brutal-card {
+  border-radius: 0;
+}
+.card-rounded .squircle-card,
+.card-rounded .brutal-card {
+  border-radius: var(--radius-squircle);
+}
+.card-polaroid .squircle-card,
+.card-polaroid .brutal-card {
+  border-radius: 4px;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+}
+.card-film .squircle-card,
+.card-film .brutal-card {
+  border-radius: 2px;
+  border-width: 2px;
+}
+.card-minimalist .squircle-card,
+.card-minimalist .brutal-card {
+  border-radius: 8px;
+  box-shadow: none;
+}
+
 /* ---- New Brutalism (default) ---- */
 .theme-newbrutalism {
   --border-width: 3px;

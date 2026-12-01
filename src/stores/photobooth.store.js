@@ -11,7 +11,8 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
   const mode = ref('single')      // 'single' | 'two' | 'duo'
   const displayName = ref('')
   const photos = ref([])         // dataURL foto yang diambil (gabungan host+guest)
-  const layout = ref('1x4')      // '1x4' | '2x2' (duo) ...
+  const layout = ref('strip-1x4') // 'strip-1x3' | 'strip-1x4' | 'grid-2x2' | 'grid-3x3' | 'grid-4x4'
+  const orientation = ref('vertical') // 'vertical' | 'horizontal'
   const timerSeconds = ref(3)     // default 3 detik
   const customization = ref({
     background: '#FFFFFF',
@@ -24,6 +25,7 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
     title: '',
     footer: '',
     filter: 'natural', // natural | vintage | grainy | bw | soft
+    frameStyle: 'rounded', // sharp | rounded | polaroid | film | minimalist
   })
 
   const isHost = computed(() => role.value === 'host')
@@ -59,7 +61,8 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
     mode.value = 'single'
     displayName.value = ''
     photos.value = []
-    layout.value = '1x4'
+    layout.value = 'strip-1x4'
+    orientation.value = 'vertical'
     timerSeconds.value = 3
     customization.value = {
       background: '#FFFFFF',
@@ -72,10 +75,11 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
       title: '',
       footer: '',
       filter: 'natural',
+      frameStyle: 'rounded',
     }
   }
 
   function setMode(m) { mode.value = m }
 
-  return { sessionId, roomCode, role, mode, displayName, photos, layout, timerSeconds, customization, isHost, setSession, setRoom, setMode, addPhoto, removeLastPhoto, reset }
+  return { sessionId, roomCode, role, mode, displayName, photos, layout, orientation, timerSeconds, customization, isHost, setSession, setRoom, setMode, addPhoto, removeLastPhoto, reset }
 })

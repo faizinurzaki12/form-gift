@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.13.0 - 2026-12-01
+
+- Feat: Update 7 - pilihan grid foto (1x3,1x4,2x2,3x3,4x4) + orientasi vertikal/horizontal, preset warna navbar/halaman, preset bingkai foto, voice chat WebRTC mute/unmute.
+- Test: Build dan unit test lulus.
+
 ## 2.12.0 - 2026-12-01
 
 - Feat: Update 6 - photobooth berdua via direct invite link & role host-guest (Supabase Presence/Broadcast + WebRTC), 4 pose otomatis, filter/frame/stiker, export canvas tajam.

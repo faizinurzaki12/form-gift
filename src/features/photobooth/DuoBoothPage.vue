@@ -22,6 +22,15 @@
         <span class="share-url">{{ shareUrl }}</span>
       </div>
 
+      <!-- Voice chat -->
+      <div class="voice-row squircle-card" style="margin-bottom:16px;">
+        <span class="share-label">Obrolan Suara:</span>
+        <BrutalButton @click="toggleMic" :variant="micMuted ? 'secondary' : 'danger'">
+          {{ micMuted ? 'Unmute Mikrofon' : 'Mute Mikrofon' }}
+        </BrutalButton>
+        <span class="share-url">{{ micReady ? (micMuted ? 'Mikrofon dimatikan' : 'Mikrofon aktif') : 'Meminta izin mikrofon...' }}</span>
+      </div>
+
       <!-- Kontrol (hanya host) -->
       <div v-if="isHost" class="squircle-card" style="margin-bottom:16px;">
         <h3>Kontrol Host</h3>
@@ -37,7 +46,27 @@
             @click="store.layout = opt.value"
             :disabled="store.photos.length > 0"
           >
-            {{ opt.label }}
+            {{ opt.label }} ({{ opt.count }})
+          </button>
+        </div>
+
+        <div class="orientation-options">
+          <span>Orientasi:</span>
+          <button
+            type="button"
+            class="layout-btn"
+            :class="{ 'layout-btn--active': store.orientation === 'vertical' }"
+            @click="store.orientation = 'vertical'"
+          >
+            Vertikal
+          </button>
+          <button
+            type="button"
+            class="layout-btn"
+            :class="{ 'layout-btn--active': store.orientation === 'horizontal' }"
+            @click="store.orientation = 'horizontal'"
+          >
+            Horizontal
           </button>
         </div>
 
@@ -63,6 +92,17 @@
             <option value="grainy">Grainy</option>
             <option value="bw">Hitam Putih</option>
             <option value="soft">Soft Tone</option>
+          </select>
+        </div>
+
+        <div class="frame-style-options">
+          <span>Bingkai:</span>
+          <select v-model="store.customization.frameStyle" class="brutal-input" style="max-width:260px;">
+            <option value="sharp">Sudut Tegas / Kotak</option>
+            <option value="rounded">Sudut Melengkung / Rounded</option>
+            <option value="polaroid">Bingkai Polaroid Klasik</option>
+            <option value="film">Strip Film Bioskop</option>
+            <option value="minimalist">Bingkai Aesthetic Minimalis</option>
           </select>
         </div>
 
@@ -155,7 +195,12 @@ const remoteVideoRef = ref(null)
 const sessionId = route.params.sessionId
 const shareUrl = window.location.href
 
-const duo = useDuoBooth(sessionId, camera.stream, store.displayName)
+const micStream = ref(null)
+const micTrack = ref(null)
+const micMuted = ref(false)
+const micReady = ref(false)
+
+const duo = useDuoBooth(sessionId, camera.stream, store.displayName, micStream)
 const isHost = computed(() => duo.isHost.value)
 const connected = duo.connected
 const roomFull = duo.roomFull
@@ -165,11 +210,22 @@ const countdown = ref(0)
 const copied = ref(false)
 
 const layoutOptions = [
-  { value: '1x4', label: 'Strip 1x4 (klasik)', count: 4 },
-  { value: '2x2', label: 'Grid 2x2', count: 4 },
+  { value: 'strip-1x3', label: 'Strip 1x3', count: 3 },
+  { value: 'strip-1x4', label: 'Strip 1x4 (klasik)', count: 4 },
+  { value: 'grid-2x2', label: 'Grid 2x2', count: 4 },
+  { value: 'grid-3x3', label: 'Grid 3x3', count: 9 },
+  { value: 'grid-4x4', label: 'Grid 4x4', count: 16 },
 ]
 
-const requiredCount = computed(() => 4)
+const requiredCount = computed(() => {
+  const opt = layoutOptions.find((o) => o.value === store.layout)
+  return opt ? opt.count : 4
+})
+
+function countForLayout(layout) {
+  const opt = layoutOptions.find((o) => o.value === layout)
+  return opt ? opt.count : 4
+}
 
 // Sinkronkan role dari composable ke store
 watch(duo.role, (r) => {
@@ -187,7 +243,6 @@ watch(remoteVideoRef, (el) => {
   if (el && duo.remoteStream.value) el.srcObject = duo.remoteStream.value
 })
 
-// Event handlers dari composable
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)) }
 
 function captureComposite() {
@@ -259,7 +314,7 @@ async function endSession() {
 function setFrame(bg, border) {
   store.customization.background = bg
   store.customization.borderColor = border
-  if (isHost.value) duo.broadcast('CHANGE_FRAME', { background: bg, borderColor: border })
+  if (isHost.value) duo.broadcast('CHANGE_FRAME', { background: bg, borderColor: border, layout: store.layout, orientation: store.orientation, frameStyle: store.customization.frameStyle })
 }
 
 async function copyLink() {
@@ -268,7 +323,6 @@ async function copyLink() {
     copied.value = true
     setTimeout(() => (copied.value = false), 2000)
   } catch (e) {
-    // fallback
     const ta = document.createElement('textarea')
     ta.value = window.location.href
     document.body.appendChild(ta)
@@ -280,7 +334,14 @@ async function copyLink() {
   }
 }
 
+async function toggleMic() {
+  if (!micTrack.value) return
+  micMuted.value = !micMuted.value
+  micTrack.value.enabled = !micMuted.value
+}
+
 function goBack() {
+  if (micStream.value) micStream.value.getTracks().forEach((t) => t.stop())
   camera.stop()
   duo.leave()
   store.reset()
@@ -322,8 +383,10 @@ duo.on('CHANGE_FILTER', (payload) => {
 duo.on('CHANGE_FRAME', (payload) => {
   if (isHost.value) return
   if (payload?.layout) store.layout = payload.layout
+  if (payload?.orientation) store.orientation = payload.orientation
   if (payload?.background) store.customization.background = payload.background
   if (payload?.borderColor) store.customization.borderColor = payload.borderColor
+  if (payload?.frameStyle) store.customization.frameStyle = payload.frameStyle
 })
 
 duo.on('EDITOR_SYNC', (payload) => {
@@ -331,12 +394,18 @@ duo.on('EDITOR_SYNC', (payload) => {
   if (payload?.customization) store.customization = payload.customization
 })
 
-// Host broadcast filter/frame changes
+// Host broadcast filter/frame/layout changes
 watch(() => store.customization.filter, (v) => {
   if (isHost.value) duo.broadcast('CHANGE_FILTER', { filter: v })
 })
 watch(() => store.layout, (v) => {
-  if (isHost.value) duo.broadcast('CHANGE_FRAME', { layout: v })
+  if (isHost.value) duo.broadcast('CHANGE_FRAME', { layout: v, orientation: store.orientation, frameStyle: store.customization.frameStyle, background: store.customization.background, borderColor: store.customization.borderColor })
+})
+watch(() => store.orientation, (v) => {
+  if (isHost.value) duo.broadcast('CHANGE_FRAME', { layout: store.layout, orientation: v, frameStyle: store.customization.frameStyle, background: store.customization.background, borderColor: store.customization.borderColor })
+})
+watch(() => store.customization.frameStyle, (v) => {
+  if (isHost.value) duo.broadcast('CHANGE_FRAME', { layout: store.layout, orientation: store.orientation, frameStyle: v, background: store.customization.background, borderColor: store.customization.borderColor })
 })
 watch(() => store.customization, (v) => {
   if (isHost.value) duo.broadcast('EDITOR_SYNC', { customization: JSON.parse(JSON.stringify(v)) })
@@ -349,10 +418,22 @@ onMounted(async () => {
   }
   store.setMode('duo')
   await camera.start('user')
+
+  // Voice chat: minta akses mikrofon
+  try {
+    const ms = await navigator.mediaDevices.getUserMedia({ audio: true })
+    micStream.value = ms
+    micTrack.value = ms.getAudioTracks()[0] || null
+    micReady.value = true
+  } catch (e) {
+    micReady.value = false
+  }
+
   await duo.join()
 })
 
 onUnmounted(() => {
+  if (micStream.value) micStream.value.getTracks().forEach((t) => t.stop())
   camera.stop()
   duo.leave()
 })
@@ -361,10 +442,10 @@ onUnmounted(() => {
 <style scoped>
 .room-header { margin-bottom: var(--space-4); }
 .room-meta { opacity: 0.7; }
-.share-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.share-row, .voice-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .share-label { font-family: var(--font-display); }
 .share-url { font-size: 0.8rem; opacity: 0.6; word-break: break-all; }
-.layout-options, .timer-options, .filter-options, .frame-presets {
+.layout-options, .timer-options, .filter-options, .frame-presets, .orientation-options, .frame-style-options {
   display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-3);
 }
 .layout-btn, .timer-btn {
@@ -386,6 +467,6 @@ onUnmounted(() => {
 .frame-presets { display: flex; gap: var(--space-2); align-items: center; }
 .frame-preset { width: 32px; height: 32px; border: 2px solid var(--color-border); border-radius: 8px; cursor: pointer; }
 .error-text { color: var(--color-pink); font-weight: 600; }
-.filter-options select { margin-left: var(--space-2); }
+.filter-options select, .frame-style-options select { margin-left: var(--space-2); }
 @media (max-width: 720px) { .camera-grid-live { grid-template-columns: 1fr; } }
 </style>

@@ -7,6 +7,7 @@
       <div
         ref="stripRef"
         class="strip"
+         :class="'frame-' + (store.customization.frameStyle || 'rounded')"
         :style="{
           backgroundColor: store.customization.background,
           borderColor: store.customization.borderColor,
@@ -17,7 +18,7 @@
       >
         <div class="strip__title" v-if="store.customization.title">{{ store.customization.title }}</div>
 
-        <div class="strip__grid" :class="`strip__grid--${store.layout}`">
+        <div class="strip__grid" :style="gridStyle">
           <div
             v-for="(photo, i) in store.photos"
             :key="i"
@@ -92,6 +93,17 @@
       </div>
 
       <div class="control">
+        <label>Bingkai Foto</label>
+        <select v-model="store.customization.frameStyle" class="brutal-input">
+          <option value="sharp">Sudut Tegas / Kotak</option>
+          <option value="rounded">Sudut Melengkung / Rounded</option>
+          <option value="polaroid">Bingkai Polaroid Klasik</option>
+          <option value="film">Strip Film Bioskop</option>
+          <option value="minimalist">Bingkai Aesthetic Minimalis</option>
+        </select>
+      </div>
+
+      <div class="control">
         <label>Frame Cepat</label>
         <div class="frame-presets">
           <button type="button" class="frame-preset" style="background:#FF6B9D" @click="setFrame('#FF6B9D','#1A1A1A')"></button>
@@ -159,6 +171,25 @@ const stickerOptions = ['🧸', '🐰', '🐱', '🐶', '🐻', '🐼', '🦊', 
 
 const selectedStickerId = ref(null)
 const selectedSticker = computed(() => store.customization.stickers.find((s) => s.id === selectedStickerId.value) || null)
+
+const gridStyle = computed(() => {
+  const layout = store.layout
+  const orient = store.orientation || 'vertical'
+  let cols = 1
+  let rows = 1
+  if (layout === 'strip-1x3') { cols = orient === 'horizontal' ? 3 : 1; rows = orient === 'horizontal' ? 1 : 3 }
+  else if (layout === 'strip-1x4') { cols = orient === 'horizontal' ? 4 : 1; rows = orient === 'horizontal' ? 1 : 4 }
+  else if (layout === 'grid-2x2') { cols = 2; rows = 2 }
+  else if (layout === 'grid-3x3') { cols = 3; rows = 3 }
+  else if (layout === 'grid-4x4') { cols = 4; rows = 4 }
+  else { cols = 2; rows = 2 }
+  return {
+    display: 'grid',
+    gridTemplateColumns: `repeat(${cols}, 1fr)`,
+    gridTemplateRows: `repeat(${rows}, 1fr)`,
+    gap: store.customization.gap + 'px',
+  }
+})
 
 const filterCss = computed(() => {
   switch (store.customization.filter) {
@@ -289,6 +320,16 @@ async function saveToSupabase() {
   object-fit: cover;
   display: block;
 }
+
+/* Bingkai foto presets */
+.frame-sharp .strip__photo { border-radius: 0; }
+.frame-sharp { border-radius: 0; }
+.frame-rounded .strip__photo { border-radius: var(--radius-squircle); }
+.frame-polaroid { padding: 16px 16px 40px; background: #FFFFFF; }
+.frame-polaroid .strip__photo { border: 1px solid #ddd; }
+.frame-film { background: #1A1A1A; padding: 12px; }
+.frame-film .strip__photo { border: 4px solid #333; }
+.frame-minimalist .strip__photo { border: 1px solid #e0e0e0; box-shadow: none; }
 .sticker {
   position: absolute;
   cursor: grab;

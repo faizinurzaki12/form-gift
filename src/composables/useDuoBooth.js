@@ -8,7 +8,10 @@ import { ref, computed, onUnmounted } from 'vue'
 import { getSupabase } from '../services/supabase/client.js'
 import { useWebRTC } from './useWebRTC.js'
 
-export function useDuoBooth(sessionId, localStream, displayNameRef) {
+export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream) {
+  const getAudio = () => (audioStream && typeof audioStream === 'object' && 'value' in audioStream)
+    ? audioStream.value
+    : audioStream
   const getName = () => (displayNameRef && typeof displayNameRef === 'object' && 'value' in displayNameRef)
     ? displayNameRef.value
     : (displayNameRef || '')
@@ -23,7 +26,7 @@ export function useDuoBooth(sessionId, localStream, displayNameRef) {
   const presenceUsers = ref([])
 
   // WebRTC (role ref diserahkan agar dinamis)
-  const webrtc = useWebRTC(channelRef, localStream, role)
+  const webrtc = useWebRTC(channelRef, localStream, role, audioStream)
 
   // Sinkronkan remote stream & status koneksi dari WebRTC
   // (watch dilakukan di komponen; di sini kita ekspos ref webrtc)

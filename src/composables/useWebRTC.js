@@ -4,7 +4,10 @@
 // ============================================================
 import { ref, onUnmounted } from 'vue'
 
-export function useWebRTC(channelRef, localStream, role) {
+export function useWebRTC(channelRef, localStream, role, audioStream) {
+  const getAudioStream = () => (audioStream && typeof audioStream === 'object' && 'value' in audioStream)
+    ? audioStream.value
+    : audioStream
   // Dukung ref maupun nilai langsung
   const getChannel = () => (channelRef && typeof channelRef === 'object' && 'value' in channelRef)
     ? channelRef.value
@@ -26,11 +29,18 @@ export function useWebRTC(channelRef, localStream, role) {
   function createPeer() {
     pc = new RTCPeerConnection(rtcConfig)
 
-    // Tambahkan track lokal
+    // Tambahkan track lokal (video)
     const ls = getStream()
     if (ls) {
       ls.getTracks().forEach((track) => {
         pc.addTrack(track, ls)
+      })
+    }
+    // Tambahkan track audio (voice chat) bila ada
+    const as = getAudioStream()
+    if (as) {
+      as.getTracks().forEach((track) => {
+        pc.addTrack(track, as)
       })
     }
 
