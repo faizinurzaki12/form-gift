@@ -1,5 +1,40 @@
 # CHANGELOG
 
+## 2.14.6 - 2026-12-01
+
+- Fix: Revisi 6 - handshake polling PEER_HELLO, TURN server, status koneksi WebRTC.
+- Test: Build dan unit test lulus.
+
+## 2.14.5 - 2026-12-01
+
+- Feat: Revisi 5 - validasi form wajib isi pada semua form hadiah.
+- Test: Build dan unit test lulus.
+
+## 2.14.4 - 2026-12-01
+
+- Fix: Revisi 4 - perbaikan koneksi room Photobooth Berdua (Presence/WebRTC).
+- Test: Build dan unit test lulus.
+
+## 2.14.3 - 2026-12-01
+
+- Fix: Revisi 3 - hapus halaman perantara /create/photobooth dan redirect ke /photobooth.
+- Test: Build dan unit test lulus.
+
+## 2.14.2 - 2026-12-01
+
+- Fix: Revisi 2 - tampilan form buat hadiah dan UploadDropzone.
+- Test: Build dan unit test lulus.
+
+## 2.14.1 - 2026-12-01
+
+- Fix: Revisi 1 - layout settings vertikal dan responsif mobile.
+- Test: Build dan unit test lulus.
+
+## 2.14.0 - 2026-12-01
+
+- Feat: Update 8 - redesign UI/UX, settings visual, upload dropzone.
+- Test: Build dan unit test lulus.
+
 ## 2.13.0 - 2026-12-01
 
 - Feat: Update 7 - pilihan grid foto (1x3,1x4,2x2,3x3,4x4) + orientasi vertikal/horizontal, preset warna navbar/halaman, preset bingkai foto, voice chat WebRTC mute/unmute.
