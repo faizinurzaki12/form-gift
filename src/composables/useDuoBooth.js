@@ -92,7 +92,10 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
     // Daftarkan presence diri setelah peran ditentukan
     channel.track({ role: role.value, name: getName() || (role.value === 'host' ? 'Host' : 'Guest') })
       .then(() => {
-        try { rtc.announceJoin() } catch (e) { /* ignore */ }
+        try {
+          if (role.value === 'guest') rtc.announceReady()
+          else rtc.announceJoin()
+        } catch (e) { /* ignore */ }
       })
       .catch(() => {})
   }
@@ -116,6 +119,21 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
     // Presence sync
     channel.on('presence', { event: 'sync' }, () => {
       evaluatePresence()
+      // Host: coba kirim offer jika guest sudah ada
+      if (role.value === 'host') {
+        const state = channel.presenceState()
+        const users = Object.values(state).flat()
+        if (users.some((u) => u && u.role === 'guest')) {
+          try { rtc.makeOffer() } catch (e) { /* ignore */ }
+        }
+      }
+    })
+
+    channel.on('presence', { event: 'join' }, ({ newPresences }) => {
+      const joinedGuest = (newPresences || []).some((p) => p && p.role === 'guest')
+      if (role.value === 'host' && joinedGuest) {
+        try { rtc.makeOffer() } catch (e) { /* ignore */ }
+      }
     })
 
     // Broadcast: signaling WebRTC

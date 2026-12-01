@@ -21,9 +21,17 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
   const remoteStream = ref(null)
   const connected = ref(false)
   let pc = null
+  let offerSent = false
+  const iceCandidateQueue = []
 
   const rtcConfig = {
-    iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun3.l.google.com:19302' },
+      { urls: 'stun:stun4.l.google.com:19302' },
+    ],
   }
 
   function createPeer() {
@@ -59,7 +67,7 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
         ch.send({
           type: 'broadcast',
           event: 'signal',
-          payload: { kind: 'candidate', candidate: event.candidate, from: role },
+          payload: { kind: 'candidate', candidate: event.candidate, from: getRole() },
         })
       }
     }
@@ -74,6 +82,8 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
 
   // Host: buat offer saat guest bergabung
   async function makeOffer() {
+    if (offerSent) return
+    offerSent = true
     if (!pc) createPeer()
     const offer = await pc.createOffer()
     await pc.setLocalDescription(offer)
@@ -88,6 +98,11 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
   async function handleOffer(sdp) {
     if (!pc) createPeer()
     await pc.setRemoteDescription(new RTCSessionDescription(sdp))
+    // Flush antrian ICE candidate
+    while (iceCandidateQueue.length) {
+      const c = iceCandidateQueue.shift()
+      try { await pc.addIceCandidate(new RTCIceCandidate(c)) } catch (e) { /* ignore */ }
+    }
     const answer = await pc.createAnswer()
     await pc.setLocalDescription(answer)
     getChannel()?.send({
@@ -98,16 +113,25 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
   }
 
   async function handleAnswer(sdp) {
-    if (pc) await pc.setRemoteDescription(new RTCSessionDescription(sdp))
+    if (pc) {
+      await pc.setRemoteDescription(new RTCSessionDescription(sdp))
+      while (iceCandidateQueue.length) {
+        const c = iceCandidateQueue.shift()
+        try { await pc.addIceCandidate(new RTCIceCandidate(c)) } catch (e) { /* ignore */ }
+      }
+    }
   }
 
   async function handleCandidate(candidate) {
-    if (pc) {
-      try {
-        await pc.addIceCandidate(new RTCIceCandidate(candidate))
-      } catch (e) {
-        // Abaikan error ICE minor
-      }
+    if (!pc) return
+    if (!pc.remoteDescription) {
+      iceCandidateQueue.push(candidate)
+      return
+    }
+    try {
+      await pc.addIceCandidate(new RTCIceCandidate(candidate))
+    } catch (e) {
+      // Abaikan error ICE minor
     }
   }
 
@@ -116,6 +140,9 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
     if (!payload || payload.from === r) return
     switch (payload.kind) {
       case 'joined':
+        if (r === 'host') makeOffer()
+        break
+      case 'guest-ready':
         if (r === 'host') makeOffer()
         break
       case 'offer':
@@ -140,16 +167,26 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
     })
   }
 
+  function announceReady() {
+    getChannel()?.send({
+      type: 'broadcast',
+      event: 'signal',
+      payload: { kind: 'guest-ready', from: getRole() },
+    })
+  }
+
   function close() {
     if (pc) {
       pc.close()
       pc = null
     }
+    offerSent = false
+    iceCandidateQueue.length = 0
     remoteStream.value = null
     connected.value = false
   }
 
   onUnmounted(() => close())
 
-  return { remoteStream, connected, handleSignal, announceJoin, makeOffer, close }
+  return { remoteStream, connected, handleSignal, announceJoin, announceReady, makeOffer, close }
 }
