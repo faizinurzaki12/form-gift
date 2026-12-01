@@ -160,6 +160,9 @@
           </div>
         </div>
         <p v-if="camera.error" class="error-text">{{ camera.error }}</p>
+        <p class="conn-status">
+          Channel: {{ channelStatus }} | Peer: {{ peerFound ? 'Found' : 'Searching' }} | ICE: {{ iceState }}
+        </p>
         <div class="photo-thumbs">
           <img v-for="(p, i) in store.photos" :key="i" :src="p" alt="foto" />
         </div>
@@ -203,6 +206,9 @@ const micReady = ref(false)
 const duo = useDuoBooth(sessionId, camera.stream, store.displayName, micStream)
 const isHost = computed(() => duo.isHost.value)
 const connected = duo.connected
+const peerFound = duo.peerFound
+const iceState = duo.iceState
+const channelStatus = duo.channelStatus
 const roomFull = duo.roomFull
 
 const cameraBusy = ref(false)
@@ -467,6 +473,7 @@ onUnmounted(() => {
 .frame-presets { display: flex; gap: var(--space-2); align-items: center; }
 .frame-preset { width: 32px; height: 32px; border: 2px solid var(--color-border); border-radius: 8px; cursor: pointer; }
 .error-text { color: var(--color-pink); font-weight: 600; }
+.conn-status { font-size: 0.75rem; opacity: 0.7; margin-top: var(--space-2); }
 .filter-options select, .frame-style-options select { margin-left: var(--space-2); }
 @media (max-width: 720px) { .camera-grid-live { grid-template-columns: 1fr; } }
 </style>

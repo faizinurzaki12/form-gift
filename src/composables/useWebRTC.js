@@ -20,6 +20,8 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
     : localStream
   const remoteStream = ref(null)
   const connected = ref(false)
+  const peerFound = ref(false)
+  const iceState = ref('new')
   let pc = null
   let offerSent = false
   const iceCandidateQueue = []
@@ -31,6 +33,9 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
       { urls: 'stun:stun2.l.google.com:19302' },
       { urls: 'stun:stun3.l.google.com:19302' },
       { urls: 'stun:stun4.l.google.com:19302' },
+      { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
     ],
   }
 
@@ -77,6 +82,10 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
       if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
         connected.value = false
       }
+    }
+    pc.oniceconnectionstatechange = () => {
+      iceState.value = pc.iceConnectionState
+      if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') connected.value = true
     }
   }
 
@@ -135,6 +144,8 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
     }
   }
 
+  const userId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : ('u-' + Math.random().toString(36).slice(2))
+
   function handleSignal(payload) {
     const r = getRole()
     if (!payload || payload.from === r) return
@@ -144,6 +155,12 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
         break
       case 'guest-ready':
         if (r === 'host') makeOffer()
+        break
+      case 'peer-hello':
+        if (payload.userId && payload.userId !== userId) {
+          peerFound.value = true
+          if (r === 'host') makeOffer()
+        }
         break
       case 'offer':
         if (r === 'guest') handleOffer(payload.sdp)
@@ -175,6 +192,19 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
     })
   }
 
+
+  // Handshake polling: setiap 2 detik selama partner belum terhubung
+  const helloTimer = setInterval(() => {
+    if (remoteStream.value) return
+    const ch = getChannel()
+    if (!ch) return
+    ch.send({
+      type: 'broadcast',
+      event: 'signal',
+      payload: { kind: 'peer-hello', userId, role: getRole(), from: getRole() },
+    })
+  }, 2000)
+
   function close() {
     if (pc) {
       pc.close()
@@ -184,9 +214,10 @@ export function useWebRTC(channelRef, localStream, role, audioStream) {
     iceCandidateQueue.length = 0
     remoteStream.value = null
     connected.value = false
+    clearInterval(helloTimer)
   }
 
   onUnmounted(() => close())
 
-  return { remoteStream, connected, handleSignal, announceJoin, announceReady, makeOffer, close }
+  return { remoteStream, connected, peerFound, iceState, handleSignal, announceJoin, announceReady, makeOffer, close }
 }

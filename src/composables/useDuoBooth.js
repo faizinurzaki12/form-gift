@@ -23,6 +23,7 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
   const connected = ref(false)
   const roomFull = ref(false)
   const error = ref(null)
+  const channelStatus = ref('connecting')
   const presenceUsers = ref([])
 
   // WebRTC (role ref diserahkan agar dinamis)
@@ -154,8 +155,9 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
 
     await new Promise((resolve) => {
       channel.subscribe((status) => {
-        if (status === 'SUBSCRIBED') resolve()
+        if (status === 'SUBSCRIBED') { channelStatus.value = 'connected'; resolve() }
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          channelStatus.value = 'error'
           error.value = 'Gagal terhubung ke room.'
           resolve()
         }
@@ -187,6 +189,9 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
     channelRef,
     remoteStream: rtc.remoteStream,
     connected: rtc.connected,
+    peerFound: rtc.peerFound,
+    iceState: rtc.iceState,
+    channelStatus,
     roomFull,
     error,
     presenceUsers,
