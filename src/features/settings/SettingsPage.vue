@@ -2,10 +2,28 @@
   <section class="page-container">
     <BrutalButton variant="ghost" @click="$router.push('/')" style="margin-bottom:12px;">← Kembali</BrutalButton>
     <div class="settings-grid">
+      <!-- Live Preview di atas -->
+      <SquircleCard class="preview-card">
+        <h2>Live Preview</h2>
+        <div class="live-preview">
+          <header class="live-preview__navbar">Navbar</header>
+          <div class="live-preview__body">
+            <div class="live-preview__card">
+              <h3>Card Title</h3>
+              <p>Teks utama dengan kontras yang nyaman.</p>
+              <input class="live-preview__input" type="text" placeholder="Input field contoh" />
+              <button class="live-preview__btn">Tombol Aksen</button>
+            </div>
+          </div>
+        </div>
+      </SquircleCard>
+
+      <!-- Panel pengaturan di bawah -->
       <SquircleCard class="settings-card">
         <h1>Pengaturan Tampilan</h1>
         <p class="subtitle">Pilih gaya desain dan kustomisasi warna.</p>
 
+        <div class="controls-grid">
         <!-- Design styles as visual cards -->
         <div class="control">
           <label>Gaya Desain</label>
@@ -74,25 +92,13 @@
           <input type="range" min="0" max="40" v-model.number="theme.buttonRadius" @input="theme.setButtonRadius(theme.buttonRadius)" />
         </div>
 
+        </div>
+
         <div class="actions">
           <BrutalButton @click="theme.reset()">Reset Default</BrutalButton>
         </div>
       </SquircleCard>
 
-      <!-- Live preview -->
-      <SquircleCard class="preview-card">
-        <h2>Live Preview</h2>
-        <div class="live-preview">
-          <header class="live-preview__navbar">Navbar</header>
-          <div class="live-preview__body">
-            <div class="live-preview__card">
-              <h3>Card Title</h3>
-              <p>Teks utama dengan kontras yang nyaman.</p>
-              <button class="live-preview__btn">Tombol Aksen</button>
-            </div>
-          </div>
-        </div>
-      </SquircleCard>
     </div>
   </section>
 </template>
@@ -114,8 +120,10 @@ const colorLabels = {
 </script>
 
 <style scoped>
-.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
-@media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
+.settings-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-6); }
+.controls-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-top: var(--space-4); }
+@media (max-width: 900px) { .controls-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .controls-grid { grid-template-columns: 1fr; } }
 .subtitle { opacity: 0.7; margin-bottom: var(--space-4); }
 .control { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
 .control label { font-family: var(--font-display); font-size: 0.9rem; }
@@ -152,8 +160,18 @@ const colorLabels = {
 }
 .segmented__btn--active { background-color: var(--color-button); color: #FFFFFF; }
 .actions { margin-top: var(--space-6); }
+@media (max-width: 600px) {
+  .page-container { padding: var(--space-4); }
+  .palette-dot { width: 24px; height: 24px; }
+  .segmented__btn { min-height: 40px; }
+}
 
-.live-preview { border: 2px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; margin-top: var(--space-3); }
+.live-preview { border: 2px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; margin-top: var(--space-3); max-height: 260px; }
+.live-preview__input {
+  width: 100%; margin-top: 8px; padding: 8px 10px;
+  border: 2px solid var(--color-border); border-radius: var(--radius-button);
+  background-color: var(--color-card); color: var(--color-text);
+}
 .live-preview__navbar { background-color: var(--color-navbar); color: var(--color-text); padding: 10px 12px; font-family: var(--font-display); }
 .live-preview__body { background-color: var(--color-bg); padding: var(--space-4); }
 .live-preview__card {
