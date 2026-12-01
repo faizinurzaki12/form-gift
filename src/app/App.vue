@@ -9,6 +9,7 @@
       <nav class="app-nav">
         <router-link to="/my-gifts" class="app-nav__link">Hadiah Saya</router-link>
         <router-link to="/photobooth" class="app-nav__link">Photobooth</router-link>
+        <router-link to="/settings" class="app-nav__link">Pengaturan</router-link>
       </nav>
     </header>
 
@@ -24,6 +25,10 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useTheme } from '../composables/useTheme.js'
+
+// Terapkan tema global (style + warna kustom)
+useTheme()
 
 const bgRef = ref(null)
 let p5Instance = null

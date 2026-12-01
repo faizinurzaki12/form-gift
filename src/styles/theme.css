@@ -1,0 +1,183 @@
+/* ============================================================
+   Tema/Style aplikasi
+   Kelas .theme-* diterapkan pada <html> oleh useTheme.
+   Warna kustom diterapkan via CSS variables (--color-*).
+   ============================================================ */
+
+/* ---- New Brutalism (default) ---- */
+.theme-newbrutalism {
+  --border-width: 3px;
+  --radius-squircle: 20px;
+  --shadow-brutal: 4px 4px 0 0 var(--color-border);
+  --shadow-brutal-sm: 3px 3px 0 0 var(--color-border);
+}
+.theme-newbrutalism .brutal-card,
+.theme-newbrutalism .squircle-card {
+  background-color: #FFFFFF;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-squircle);
+  box-shadow: var(--shadow-brutal);
+}
+
+/* ---- Claymorphism ---- */
+.theme-claymorphism {
+  --border-width: 0px;
+  --radius-squircle: 28px;
+  --shadow-brutal: 8px 8px 16px rgba(0,0,0,0.12), -6px -6px 12px rgba(255,255,255,0.7);
+  --shadow-brutal-sm: 4px 4px 8px rgba(0,0,0,0.1), -3px -3px 6px rgba(255,255,255,0.6);
+}
+.theme-claymorphism body,
+.theme-claymorphism .app-shell {
+  background-color: var(--color-bg);
+}
+.theme-claymorphism .brutal-card,
+.theme-claymorphism .squircle-card {
+  background: linear-gradient(145deg, #ffffff, #e6e6e6);
+  border: none;
+  border-radius: var(--radius-squircle);
+  box-shadow: var(--shadow-brutal);
+}
+.theme-claymorphism .brutal-btn {
+  border: none;
+  box-shadow: var(--shadow-brutal-sm);
+  border-radius: var(--radius-squircle);
+}
+.theme-claymorphism .brutal-input {
+  border: none;
+  box-shadow: inset 2px 2px 5px rgba(0,0,0,0.08), inset -2px -2px 5px rgba(255,255,255,0.8);
+}
+
+/* ---- Neomorphism ---- */
+.theme-neomorphism {
+  --border-width: 0px;
+  --radius-squircle: 16px;
+  --shadow-brutal: 6px 6px 12px rgba(0,0,0,0.12), -6px -6px 12px rgba(255,255,255,0.8);
+  --shadow-brutal-sm: 3px 3px 6px rgba(0,0,0,0.1), -3px -3px 6px rgba(255,255,255,0.7);
+}
+.theme-neomorphism .brutal-card,
+.theme-neomorphism .squircle-card {
+  background-color: var(--color-bg);
+  border: none;
+  border-radius: var(--radius-squircle);
+  box-shadow: var(--shadow-brutal);
+}
+.theme-neomorphism .brutal-btn {
+  border: none;
+  background-color: var(--color-bg);
+  box-shadow: var(--shadow-brutal-sm);
+}
+.theme-neomorphism .brutal-input {
+  border: none;
+  background-color: var(--color-bg);
+  box-shadow: inset 3px 3px 6px rgba(0,0,0,0.1), inset -3px -3px 6px rgba(255,255,255,0.7);
+}
+
+/* ---- Glassmorphism ---- */
+.theme-glassmorphism {
+  --border-width: 1px;
+  --radius-squircle: 20px;
+  --shadow-brutal: 0 8px 32px rgba(0,0,0,0.15);
+  --shadow-brutal-sm: 0 4px 12px rgba(0,0,0,0.1);
+}
+.theme-glassmorphism .brutal-card,
+.theme-glassmorphism .squircle-card {
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: var(--radius-squircle);
+  box-shadow: var(--shadow-brutal);
+}
+.theme-glassmorphism .brutal-btn {
+  background: rgba(255,255,255,0.3);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.4);
+  box-shadow: var(--shadow-brutal-sm);
+}
+.theme-glassmorphism .brutal-input {
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.4);
+}
+
+/* ---- Skeuomorphism ---- */
+.theme-skeuomorphism {
+  --border-width: 2px;
+  --radius-squircle: 14px;
+  --shadow-brutal: 0 6px 0 #b5b5b5, 0 8px 12px rgba(0,0,0,0.25);
+  --shadow-brutal-sm: 0 3px 0 #b5b5b5, 0 4px 6px rgba(0,0,0,0.2);
+}
+.theme-skeuomorphism .brutal-card,
+.theme-skeuomorphism .squircle-card {
+  background: linear-gradient(180deg, #f7f7f7, #e0e0e0);
+  border: 2px solid #999;
+  border-radius: var(--radius-squircle);
+  box-shadow: var(--shadow-brutal);
+}
+.theme-skeuomorphism .brutal-btn {
+  background: linear-gradient(180deg, #ffe082, #ffb300);
+  border: 2px solid #c47f00;
+  box-shadow: var(--shadow-brutal-sm);
+}
+.theme-skeuomorphism .brutal-input {
+  background: linear-gradient(180deg, #ffffff, #f0f0f0);
+  border: 2px solid #999;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* ---- Minimalism ---- */
+.theme-minimalism {
+  --border-width: 1px;
+  --radius-squircle: 8px;
+  --shadow-brutal: none;
+  --shadow-brutal-sm: none;
+}
+.theme-minimalism .brutal-card,
+.theme-minimalism .squircle-card {
+  background-color: #FFFFFF;
+  border: 1px solid #e0e0e0;
+  border-radius: var(--radius-squircle);
+  box-shadow: none;
+}
+.theme-minimalism .brutal-btn {
+  border: 1px solid #d0d0d0;
+  box-shadow: none;
+  border-radius: var(--radius-squircle);
+}
+.theme-minimalism .brutal-btn:hover {
+  transform: none;
+  box-shadow: none;
+  background-color: #f5f5f5;
+}
+.theme-minimalism .brutal-input {
+  border: 1px solid #d0d0d0;
+  box-shadow: none;
+  border-radius: var(--radius-squircle);
+}
+
+/* ---- Maximalism ---- */
+.theme-maximalism {
+  --border-width: 4px;
+  --radius-squircle: 24px;
+  --shadow-brutal: 8px 8px 0 0 var(--color-border);
+  --shadow-brutal-sm: 5px 5px 0 0 var(--color-border);
+  --shadow-brutal-lg: 10px 10px 0 0 var(--color-border);
+}
+.theme-maximalism .brutal-card,
+.theme-maximalism .squircle-card {
+  background: linear-gradient(135deg, #fff7ec, #ffe0f0);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-squircle);
+  box-shadow: var(--shadow-brutal);
+}
+.theme-maximalism .brutal-btn {
+  border: var(--border-width) solid var(--color-border);
+  box-shadow: var(--shadow-brutal-sm);
+  border-radius: var(--radius-squircle);
+  font-weight: 800;
+}
+.theme-maximalism .brutal-input {
+  border: var(--border-width) solid var(--color-border);
+  box-shadow: var(--shadow-brutal-sm);
+  border-radius: var(--radius-squircle);
+}

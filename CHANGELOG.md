@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 2.12.0 - 2026-12-01
+
+- Feat: Update 6 - photobooth berdua via direct invite link & role host-guest (Supabase Presence/Broadcast + WebRTC), 4 pose otomatis, filter/frame/stiker, export canvas tajam.
+- Feat: Pengaturan gaya tampilan (newbrutalism, claymorphism, neomorphism, glassmorphism, skeuomorphism, minimalism, maximalism) + warna kustom.
+- Feat: Composable `useDuoBooth` untuk koneksi realtime & signaling.
+- Fix: Hapus alur kode random/PIN manual pada mode berdua (lobby auto-buat sesi).
+- Test: Build dan unit test lulus.
+
 ## 2.11.0 - 2026-11-15
 
 - Fix: Favicon lama (gambar dari Google) dihapus dan diganti ikon orisinal (`src/assets/favicon.svg` + render PNG).

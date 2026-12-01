@@ -9,6 +9,12 @@ export function useWebRTC(channelRef, localStream, role) {
   const getChannel = () => (channelRef && typeof channelRef === 'object' && 'value' in channelRef)
     ? channelRef.value
     : channelRef
+  const getRole = () => (role && typeof role === 'object' && 'value' in role)
+    ? role.value
+    : role
+  const getStream = () => (localStream && typeof localStream === 'object' && 'value' in localStream)
+    ? localStream.value
+    : localStream
   const remoteStream = ref(null)
   const connected = ref(false)
   let pc = null
@@ -21,9 +27,10 @@ export function useWebRTC(channelRef, localStream, role) {
     pc = new RTCPeerConnection(rtcConfig)
 
     // Tambahkan track lokal
-    if (localStream.value) {
-      localStream.value.getTracks().forEach((track) => {
-        pc.addTrack(track, localStream.value)
+    const ls = getStream()
+    if (ls) {
+      ls.getTracks().forEach((track) => {
+        pc.addTrack(track, ls)
       })
     }
 
@@ -63,7 +70,7 @@ export function useWebRTC(channelRef, localStream, role) {
     getChannel()?.send({
       type: 'broadcast',
       event: 'signal',
-      payload: { kind: 'offer', sdp: pc.localDescription, from: role },
+      payload: { kind: 'offer', sdp: pc.localDescription, from: getRole() },
     })
   }
 
@@ -76,7 +83,7 @@ export function useWebRTC(channelRef, localStream, role) {
     getChannel()?.send({
       type: 'broadcast',
       event: 'signal',
-      payload: { kind: 'answer', sdp: pc.localDescription, from: role },
+      payload: { kind: 'answer', sdp: pc.localDescription, from: getRole() },
     })
   }
 
@@ -95,16 +102,17 @@ export function useWebRTC(channelRef, localStream, role) {
   }
 
   function handleSignal(payload) {
-    if (!payload || payload.from === role) return
+    const r = getRole()
+    if (!payload || payload.from === r) return
     switch (payload.kind) {
       case 'joined':
-        if (role === 'host') makeOffer()
+        if (r === 'host') makeOffer()
         break
       case 'offer':
-        if (role === 'guest') handleOffer(payload.sdp)
+        if (r === 'guest') handleOffer(payload.sdp)
         break
       case 'answer':
-        if (role === 'host') handleAnswer(payload.sdp)
+        if (r === 'host') handleAnswer(payload.sdp)
         break
       case 'candidate':
         handleCandidate(payload.candidate)
@@ -118,7 +126,7 @@ export function useWebRTC(channelRef, localStream, role) {
     getChannel()?.send({
       type: 'broadcast',
       event: 'signal',
-      payload: { kind: 'joined', from: role },
+      payload: { kind: 'joined', from: getRole() },
     })
   }
 

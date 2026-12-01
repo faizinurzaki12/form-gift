@@ -55,6 +55,16 @@ const routes = [
     name: 'photobooth-strip',
     component: () => import('../features/photobooth/PhotoboothStripPage.vue'),
   },
+  {
+    path: '/booth/duo/:sessionId',
+    name: 'duo-booth',
+    component: () => import('../features/photobooth/DuoBoothPage.vue'),
+  },
+  {
+    path: '/settings',
+    name: 'settings',
+    component: () => import('../features/settings/SettingsPage.vue'),
+  },
 ]
 
 const router = createRouter({

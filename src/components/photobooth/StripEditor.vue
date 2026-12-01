@@ -83,11 +83,11 @@
       <div class="control">
         <label>Filter Foto</label>
         <select v-model="store.customization.filter" class="brutal-input">
-          <option value="none">Normal</option>
-          <option value="grayscale">Hitam Putih</option>
-          <option value="sepia">Sepia</option>
+          <option value="natural">Natural</option>
           <option value="vintage">Vintage</option>
-          <option value="bright">Cerah</option>
+          <option value="grainy">Grainy</option>
+          <option value="bw">Hitam Putih</option>
+          <option value="soft">Soft Tone</option>
         </select>
       </div>
 
@@ -162,10 +162,11 @@ const selectedSticker = computed(() => store.customization.stickers.find((s) => 
 
 const filterCss = computed(() => {
   switch (store.customization.filter) {
-    case 'grayscale': return 'grayscale(1)'
-    case 'sepia': return 'sepia(0.8)'
+    case 'natural': return 'brightness(1.02) saturate(1.05)'
     case 'vintage': return 'sepia(0.4) contrast(1.1) brightness(0.9)'
-    case 'bright': return 'brightness(1.15) saturate(1.2)'
+    case 'grainy': return 'contrast(1.05) brightness(0.95) saturate(0.9)'
+    case 'bw': return 'grayscale(1) contrast(1.05)'
+    case 'soft': return 'brightness(1.08) contrast(0.9) saturate(0.9)'
     default: return 'none'
   }
 })
@@ -223,7 +224,7 @@ function endDrag() {
 async function downloadPng() {
   if (!stripRef.value) return
   try {
-    const dataUrl = await toPng(stripRef.value, { cacheBust: true, pixelRatio: 2 })
+    const dataUrl = await toPng(stripRef.value, { cacheBust: true, pixelRatio: 3 })
     const link = document.createElement('a')
     link.download = 'photobooth-strip.png'
     link.href = dataUrl
@@ -238,7 +239,7 @@ async function saveToSupabase() {
   saving.value = true
   error.value = null
   try {
-    const dataUrl = await toPng(stripRef.value, { cacheBust: true, pixelRatio: 2 })
+    const dataUrl = await toPng(stripRef.value, { cacheBust: true, pixelRatio: 3 })
     // Convert dataUrl ke Blob
     const res = await fetch(dataUrl)
     const blob = await res.blob()
@@ -278,6 +279,7 @@ async function saveToSupabase() {
   display: grid;
   gap: inherit;
 }
+.strip__grid--1x4 { grid-template-columns: 1fr; }
 .strip__grid--2-horizontal { grid-template-columns: repeat(2, 1fr); }
 .strip__grid--2x2 { grid-template-columns: repeat(2, 1fr); }
 .strip__grid--3x3 { grid-template-columns: repeat(3, 1fr); }

@@ -12,15 +12,16 @@
       </SquircleCard>
 
       <SquircleCard>
-        <h2>Buat Ruangan (2 Orang)</h2>
-        <p>Buat kode ruangan untuk diajak teman (real-time).</p>
-        <router-link to="/photobooth/create" class="brutal-btn" style="margin-top:12px; display:inline-flex;">Buat Ruangan</router-link>
+        <h2>Photobooth Berdua</h2>
+        <p>Buat sesi otomatis dan bagikan link undangan. Tanpa kode manual.</p>
+        <BrutalInput v-model="hostName" label="Nama Kamu (host)" placeholder="Nama kamu" style="margin-top:8px;" />
+        <BrutalButton @click="createDuo" :loading="creating" block style="margin-top:12px;">Buat Sesi Berdua</BrutalButton>
       </SquircleCard>
 
       <SquircleCard>
-        <h2>Masuk Ruangan</h2>
-        <p>Masuk menggunakan kode yang diberikan host.</p>
-        <router-link to="/photobooth/join" class="brutal-btn" style="margin-top:12px; display:inline-flex;">Masuk Ruangan</router-link>
+        <h2>Pengaturan</h2>
+        <p>Ubah gaya tampilan (style) dan warna tema aplikasi.</p>
+        <router-link to="/settings" class="brutal-btn" style="margin-top:12px; display:inline-flex;">Buka Pengaturan</router-link>
       </SquircleCard>
     </div>
   </section>
@@ -29,7 +30,30 @@
 <script setup>
 import SquircleCard from '../../components/ui/SquircleCard.vue'
 import BrutalButton from '../../components/ui/BrutalButton.vue'
+import BrutalInput from '../../components/ui/BrutalInput.vue'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { usePhotoboothStore } from '../../stores/photobooth.store.js'
 import { deleteExpiredPhotos } from '../../services/supabase/photobooth.repository.js'
+
+const router = useRouter()
+const store = usePhotoboothStore()
+const hostName = ref('')
+const creating = ref(false)
+
+async function createDuo() {
+  creating.value = true
+  try {
+    const name = hostName.value.trim() || 'Host'
+    const sessionId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : 'sesi-' + Date.now().toString(36)
+    store.reset()
+    store.setSession(sessionId, 'host', name)
+    router.push(`/booth/duo/${sessionId}`)
+  } finally {
+    creating.value = false
+  }
+}
+
 deleteExpiredPhotos().catch(() => {})
 </script>
 

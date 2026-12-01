@@ -4,6 +4,7 @@
 @import './tokens.css';
 @import './base.css';
 @import './brutalism.css';
+@import './theme.css';
 
 /* Animasi sederhana untuk surprise */
 @keyframes pop-in {
