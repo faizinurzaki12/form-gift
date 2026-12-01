@@ -18,6 +18,7 @@
 import { ref } from 'vue'
 import BrutalInput from '../../../components/ui/BrutalInput.vue'
 import BrutalButton from '../../../components/ui/BrutalButton.vue'
+import UploadDropzone from '../../../components/ui/UploadDropzone.vue'
 import { useImageUpload } from '../../../composables/useImageUpload.js'
 
 const emit = defineEmits(['submit'])

@@ -69,6 +69,7 @@
 import { ref } from 'vue'
 import BrutalInput from '../../../components/ui/BrutalInput.vue'
 import BrutalButton from '../../../components/ui/BrutalButton.vue'
+import UploadDropzone from '../../../components/ui/UploadDropzone.vue'
 import { useYouTubeSearch } from '../../../composables/useYouTubeSearch.js'
 import { useImageUpload } from '../../../composables/useImageUpload.js'
 
@@ -130,8 +131,8 @@ async function onSubmit() {
 
 <style scoped>
 .gift-form { display: flex; flex-direction: column; gap: var(--space-4); }
-.field { display: flex; flex-direction: column; gap: var(--space-2); }
-.field__label { font-family: var(--font-display); font-size: 0.9rem; }
+.field { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-2); }
+.field__label { font-family: var(--font-display); font-size: 0.9rem; margin-bottom: 4px; display: block; }
 .music-search { display: flex; gap: var(--space-2); align-items: end; }
 .search-results {
   display: flex;

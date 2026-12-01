@@ -13,13 +13,13 @@
     </div>
 
     <!-- Form sesuai tipe -->
-    <div v-else class="squircle-card">
+    <SquircleCard class="form-card">
       <component
         :is="formComponent"
         @submit="handleSubmit"
       />
       <p v-if="error" class="error-text">{{ error }}</p>
-    </div>
+    </SquircleCard>
 
     <!-- Hasil: link berbagi -->
     <div v-if="createdId" class="squircle-card share-result anim-pop">
@@ -40,6 +40,7 @@ import LoveLetterForm from './forms/LoveLetterForm.vue'
 import BirthdayCakeForm from './forms/BirthdayCakeForm.vue'
 import ShareLink from '../../components/gift/ShareLink.vue'
 import BrutalButton from '../../components/ui/BrutalButton.vue'
+import SquircleCard from '../../components/ui/SquircleCard.vue'
 import { createGift } from '../../services/supabase/gifts.repository.js'
 
 const route = useRoute()
@@ -110,6 +111,16 @@ async function handleSubmit(payload) {
 
 .create-subtitle {
   opacity: 0.7;
+}
+
+.form-card {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 28px;
+}
+
+@media (max-width: 600px) {
+  .form-card { padding: 18px; }
 }
 
 .error-text {
