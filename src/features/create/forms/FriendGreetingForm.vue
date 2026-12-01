@@ -8,8 +8,7 @@
     </div>
     <div class="field">
       <label class="field__label">Foto (opsional)</label>
-      <input type="file" accept="image/*" @change="onFile" />
-      <img v-if="imagePreview" :src="imagePreview" alt="preview" class="image-preview" />
+      <UploadDropzone :preview="imagePreview" @change="onFile" />
     </div>
     <BrutalButton type="submit" :loading="uploading" block>Kirim Hadiah</BrutalButton>
   </form>
@@ -30,8 +29,8 @@ const imageFile = ref(null)
 const imagePreview = ref(null)
 const { uploading, upload } = useImageUpload()
 
-function onFile(e) {
-  imageFile.value = e.target.files?.[0] || null
+function onFile(file) {
+  imageFile.value = file || null
   if (imageFile.value) {
     imagePreview.value = URL.createObjectURL(imageFile.value)
   } else {

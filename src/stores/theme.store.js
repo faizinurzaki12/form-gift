@@ -1,76 +1,93 @@
 // ============================================================
-// Pinia store untuk tema/style aplikasi (preset visual)
+// Pinia store untuk tema/style aplikasi (Update 8)
 // ============================================================
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 
 const STORAGE_KEY = 'birthday-theme'
 
-export const NAVBAR_PRESETS = [
-  { id: 'clean-white', name: 'Putih Bersih', colors: { bg: '#FFFFFF', text: '#1A1A1A', border: '#E0E0E0', primary: '#FF6B9D', secondary: '#4D96FF', accent: '#FFD93D' } },
-  { id: 'elegant-black', name: 'Hitam Elegan', colors: { bg: '#1A1A1A', text: '#FFFFFF', border: '#333333', primary: '#FFD93D', secondary: '#FF6B9D', accent: '#4D96FF' } },
-  { id: 'pastel-pink', name: 'Pink Pastel', colors: { bg: '#FFF0F5', text: '#5A2D3A', border: '#F7C6D9', primary: '#FF6B9D', secondary: '#B388FF', accent: '#FFD93D' } },
-  { id: 'sky-blue', name: 'Biru Langit', colors: { bg: '#EAF6FF', text: '#1A3A5A', border: '#B6D9F2', primary: '#4D96FF', secondary: '#6BCB77', accent: '#FFD93D' } },
-  { id: 'vintage-cream', name: 'Cream Vintage', colors: { bg: '#FFF7EC', text: '#3B2F2F', border: '#D9C7A8', primary: '#FF9F43', secondary: '#6BCB77', accent: '#FFD93D' } },
-  { id: 'lilac', name: 'Lilac', colors: { bg: '#F3EEFF', text: '#3D2C5A', border: '#D8CCF0', primary: '#B388FF', secondary: '#FF6B9D', accent: '#FFD93D' } },
+export const DESIGN_STYLES = [
+  { id: 'minimalist', name: 'Minimalist' },
+  { id: 'neobrutalism', name: 'Neobrutalism' },
+  { id: 'claymorphism', name: 'Claymorphism' },
+  { id: 'neomorphism', name: 'Neomorphism' },
+  { id: 'glassmorphism', name: 'Glassmorphism' },
+  { id: 'skeuomorphism', name: 'Skeuomorphism' },
+  { id: 'maximalism', name: 'Maximalism' },
 ]
 
-export const CARD_PRESETS = [
-  { id: 'sharp', name: 'Sudut Tegas / Kotak' },
-  { id: 'rounded', name: 'Sudut Melengkung / Rounded' },
-  { id: 'polaroid', name: 'Bingkai Polaroid Klasik' },
-  { id: 'film', name: 'Strip Film Bioskop' },
-  { id: 'minimalist', name: 'Bingkai Aesthetic Minimalis' },
+export const COLOR_PALETTE = [
+  '#F8FAFC', '#FFFFFF', '#1A1A1A', '#FF6B9D', '#4D96FF', '#FFD93D',
+  '#6BCB77', '#B388FF', '#FF9F43', '#FFF7EC', '#F3EEFF', '#EAF6FF',
 ]
 
 const DEFAULTS = {
-  style: 'newbrutalism',
-  navbarPreset: 'clean-white',
-  cardPreset: 'rounded',
+  style: 'neobrutalism',
+  colors: {
+    bg: '#F8FAFC',
+    card: '#FFFFFF',
+    navbar: '#FFD93D',
+    text: '#1A1A1A',
+    button: '#FF6B9D',
+  },
+  textSize: 'normal',
+  cardRadius: 20,
+  buttonRadius: 16,
 }
 
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { ...DEFAULTS }
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULTS))
     const parsed = JSON.parse(raw)
     return {
       style: parsed.style || DEFAULTS.style,
-      navbarPreset: parsed.navbarPreset || DEFAULTS.navbarPreset,
-      cardPreset: parsed.cardPreset || DEFAULTS.cardPreset,
+      colors: { ...DEFAULTS.colors, ...(parsed.colors || {}) },
+      textSize: parsed.textSize || DEFAULTS.textSize,
+      cardRadius: typeof parsed.cardRadius === 'number' ? parsed.cardRadius : DEFAULTS.cardRadius,
+      buttonRadius: typeof parsed.buttonRadius === 'number' ? parsed.buttonRadius : DEFAULTS.buttonRadius,
     }
   } catch (e) {
-    return { ...DEFAULTS }
+    return JSON.parse(JSON.stringify(DEFAULTS))
   }
 }
 
 export const useThemeStore = defineStore('theme', () => {
   const initial = load()
   const style = ref(initial.style)
-  const navbarPreset = ref(initial.navbarPreset)
-  const cardPreset = ref(initial.cardPreset)
-
-  const colors = ref((NAVBAR_PRESETS.find((p) => p.id === initial.navbarPreset) || NAVBAR_PRESETS[0]).colors)
+  const colors = ref(initial.colors)
+  const textSize = ref(initial.textSize)
+  const cardRadius = ref(initial.cardRadius)
+  const buttonRadius = ref(initial.buttonRadius)
 
   function setStyle(s) { style.value = s }
-  function setNavbarPreset(id) {
-    navbarPreset.value = id
-    const preset = NAVBAR_PRESETS.find((p) => p.id === id)
-    if (preset) colors.value = { ...preset.colors }
-  }
-  function setCardPreset(id) { cardPreset.value = id }
+  function setColor(key, value) { colors.value[key] = value }
+  function setTextSize(s) { textSize.value = s }
+  function setCardRadius(v) { cardRadius.value = v }
+  function setButtonRadius(v) { buttonRadius.value = v }
   function reset() {
     style.value = DEFAULTS.style
-    navbarPreset.value = DEFAULTS.navbarPreset
-    setNavbarPreset(DEFAULTS.navbarPreset)
-    cardPreset.value = DEFAULTS.cardPreset
+    colors.value = { ...DEFAULTS.colors }
+    textSize.value = DEFAULTS.textSize
+    cardRadius.value = DEFAULTS.cardRadius
+    buttonRadius.value = DEFAULTS.buttonRadius
   }
 
-  watch([style, navbarPreset, cardPreset, colors], () => {
+  watch([style, colors, textSize, cardRadius, buttonRadius], () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ style: style.value, navbarPreset: navbarPreset.value, cardPreset: cardPreset.value }))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        style: style.value,
+        colors: colors.value,
+        textSize: textSize.value,
+        cardRadius: cardRadius.value,
+        buttonRadius: buttonRadius.value,
+      }))
     } catch (e) { /* ignore */ }
   }, { deep: true })
 
-  return { style, navbarPreset, cardPreset, colors, setStyle, setNavbarPreset, setCardPreset, reset, DEFAULTS, NAVBAR_PRESETS, CARD_PRESETS }
+  return {
+    style, colors, textSize, cardRadius, buttonRadius,
+    setStyle, setColor, setTextSize, setCardRadius, setButtonRadius, reset,
+    DESIGN_STYLES, COLOR_PALETTE, DEFAULTS,
+  }
 })

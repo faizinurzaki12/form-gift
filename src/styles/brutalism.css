@@ -5,7 +5,7 @@
 
 /* Card squircle dengan border tebal & hard shadow */
 .brutal-card {
-  background-color: #FFFFFF;
+  background-color: var(--color-card, #FFFFFF);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-squircle);
   box-shadow: var(--shadow-brutal);
@@ -22,9 +22,9 @@
   font-family: var(--font-display);
   font-size: 1rem;
   color: var(--color-ink);
-  background-color: var(--color-yellow);
+  background-color: var(--color-button, var(--color-yellow));
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-squircle);
+  border-radius: var(--radius-button, var(--radius-squircle));
   box-shadow: var(--shadow-brutal-sm);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
   user-select: none;
@@ -52,9 +52,9 @@
   padding: 12px 14px;
   font-size: 1rem;
   color: var(--color-ink);
-  background-color: #FFFFFF;
+  background-color: var(--color-card, #FFFFFF);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-squircle);
+  border-radius: var(--radius-button, var(--radius-squircle));
   box-shadow: var(--shadow-brutal-sm);
   transition: box-shadow var(--transition-fast);
 }

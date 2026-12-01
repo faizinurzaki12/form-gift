@@ -19,7 +19,7 @@ defineProps({
 
 <style scoped>
 .squircle-card {
-  background-color: #FFFFFF;
+  background-color: var(--color-card, #FFFFFF);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-squircle);
   box-shadow: var(--shadow-brutal);

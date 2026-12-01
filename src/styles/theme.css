@@ -30,14 +30,14 @@
 }
 
 /* ---- New Brutalism (default) ---- */
-.theme-newbrutalism {
+.theme-neobrutalism {
   --border-width: 3px;
   --radius-squircle: 20px;
   --shadow-brutal: 4px 4px 0 0 var(--color-border);
   --shadow-brutal-sm: 3px 3px 0 0 var(--color-border);
 }
-.theme-newbrutalism .brutal-card,
-.theme-newbrutalism .squircle-card {
+.theme-neobrutalism .brutal-card,
+.theme-neobrutalism .squircle-card {
   background-color: #FFFFFF;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-squircle);

@@ -24,8 +24,7 @@
 
     <div class="field">
       <label class="field__label">Foto (opsional)</label>
-      <input type="file" accept="image/*" @change="onFile" />
-      <img v-if="imagePreview" :src="imagePreview" alt="preview" class="image-preview" />
+      <UploadDropzone :preview="imagePreview" @change="onFile" />
     </div>
 
     <!-- Musik YouTube -->
@@ -90,8 +89,8 @@ const selectedVideoId = ref(null)
 
 const yt = useYouTubeSearch()
 
-function onFile(e) {
-  imageFile.value = e.target.files?.[0] || null
+function onFile(file) {
+  imageFile.value = file || null
   if (imageFile.value) imagePreview.value = URL.createObjectURL(imageFile.value)
   else imagePreview.value = null
 }
