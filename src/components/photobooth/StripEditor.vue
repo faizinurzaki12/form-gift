@@ -48,8 +48,8 @@
       </div>
     </div>
 
-    <!-- Kontrol custom -->
-    <div class="editor__controls squircle-card">
+    <!-- Kontrol custom (hanya host / mode solo) -->
+    <div v-if="store.role !== 'guest'" class="editor__controls squircle-card">
       <div class="control">
         <label>Judul</label>
         <input v-model="store.customization.title" class="brutal-input" placeholder="Judul strip" />
@@ -125,17 +125,17 @@
         <input type="range" min="-180" max="180" v-model.number="selectedSticker.rotation" />
         <BrutalButton variant="danger" @click="removeSelectedSticker">Hapus Stiker</BrutalButton>
       </div>
-
-      <div class="editor__actions">
-        <BrutalButton @click="downloadPng" variant="secondary">Download PNG</BrutalButton>
-        <BrutalButton @click="saveToSupabase" :loading="saving">Simpan & Dapatkan Link</BrutalButton>
-      </div>
-
-      <p v-if="saveLink" class="save-link">
-        Link: <a :href="saveLink" target="_blank">{{ saveLink }}</a>
-      </p>
-      <p v-if="error" class="error-text">{{ error }}</p>
     </div>
+
+    <!-- Aksi export (semua user) -->
+    <div class="editor__actions" style="margin-top:12px;">
+      <BrutalButton @click="downloadPng" variant="secondary">Download PNG</BrutalButton>
+      <BrutalButton v-if="store.role !== 'guest'" @click="saveToSupabase" :loading="saving">Simpan & Dapatkan Link</BrutalButton>
+    </div>
+    <p v-if="saveLink" class="save-link">
+      Link: <a :href="saveLink" target="_blank">{{ saveLink }}</a>
+    </p>
+    <p v-if="error" class="error-text">{{ error }}</p>
   </div>
 </template>
 
