@@ -5,7 +5,7 @@
     <div class="room-header">
       <h1>Photobooth Sendiri 📸</h1>
       <p class="subtitle">
-        Pratinjau hasil ada di kiri, kamera di kanan. Setiap tombol mengambil satu foto dengan timer 3s atau 5s.
+        Pratinjau hasil ada di kiri, kamera di kanan. Satu klik mengambil semua foto tersisa dengan timer 3s atau 5s sebelum tiap jepretan.
       </p>
     </div>
 
@@ -31,11 +31,11 @@
 
           <div class="camera-actions">
             <BrutalButton
-              @click="handleCapture"
-              :disabled="cameraBusy || store.photos.length >= requiredCount"
+              @click="cameraBusy ? stopSequence() : captureSequence()"
+              :disabled="!cameraBusy && store.photos.length >= requiredCount"
               variant="danger"
             >
-              {{ cameraBusy ? 'Memotret...' : (store.photos.length > 0 ? 'Foto Berikutnya' : 'Ambil Foto') }}
+              {{ cameraBusy ? 'Hentikan' : (store.photos.length > 0 ? 'Foto Berikutnya' : 'Ambil Foto') }}
             </BrutalButton>
             <BrutalButton
               v-if="!camera.isActive.value || camera.error || cameraError"
@@ -116,26 +116,51 @@ async function startCamera() {
   if (camera.error.value) cameraError.value = camera.error.value
 }
 
-async function handleCapture() {
+const stopRequested = ref(false)
+
+// Filter sudah dibakar pada foto pertama, sehingga tidak boleh diterapkan dua kali.
+const captureFilter = computed(() => (
+  store.customization.filterBaked ? 'none' : filterToCss(store.customization.filter)
+))
+
+async function captureSequence() {
   if (cameraBusy.value) return
+  if (!camera.isActive.value) await startCamera()
+  if (camera.error.value || cameraError.value) return
+
   cameraBusy.value = true
+  stopRequested.value = false
   try {
-    const seconds = store.timerSeconds
-    for (let i = seconds; i > 0; i--) {
-      countdown.value = i
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-    }
-    countdown.value = 0
-    const dataUrl = camera.capture(filterToCss(store.customization.filter))
-    if (dataUrl) {
+    // Satu klik mengambil semua slot tersisa. Countdown muncul sebelum tiap jepretan.
+    while (store.photos.length < requiredCount.value) {
+      const seconds = store.timerSeconds || 0
+      for (let i = seconds; i > 0; i--) {
+        countdown.value = i
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+        if (stopRequested.value) break
+      }
+      if (stopRequested.value) break
+      countdown.value = 0
+
+      const dataUrl = camera.capture(captureFilter.value)
+      if (!dataUrl) {
+        cameraError.value = 'Gagal mengambil gambar. Pastikan kamera sudah menyala.'
+        break
+      }
       store.customization.filterBaked = true
       store.addPhoto(dataUrl)
     }
     if (store.photos.length >= requiredCount.value) camera.stop()
   } finally {
     cameraBusy.value = false
+    stopRequested.value = false
     countdown.value = 0
   }
+}
+
+function stopSequence() {
+  stopRequested.value = true
+  countdown.value = 0
 }
 
 async function retakeLast() {

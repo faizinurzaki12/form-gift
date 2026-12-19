@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 2.18.0 - 2026-12-20
+
+- Feat: Diskusi 9 - satu klik kamera mengambil semua slot foto tersisa secara otomatis, dengan countdown 3s/5s sebelum tiap jepretan, berlaku untuk Solo dan Duo.
+- Feat: Tombol kamera berubah menjadi "Hentikan" saat rangkaian berjalan; foto yang sudah dijepret tetap tersimpan dan bisa dilanjutkan dengan "Foto Berikutnya".
+- Fix: Mode Duo mengirim countdown dan frame per slot ke Guest serta menghentikan countdown Guest saat Host menekan "Hentikan" lewat event aplikasi `SEQUENCE_STOP`.
+- Fix: Filter tidak diterapkan dua kali pada jepretan berikutnya dalam satu rangkaian.
+- Test: Build dan unit test lulus.
+
 ## 2.17.0 - 2026-12-20
 
 - Feat: Diskusi 7 - halaman pemilihan template dipisah dari kamera; "Gunakan Template Ini" langsung masuk kamera (dan membuat sesi duo) dengan tombol "Ganti Template" sebelum foto diambil.

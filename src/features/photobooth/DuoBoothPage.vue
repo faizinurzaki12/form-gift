@@ -11,7 +11,7 @@
       <div class="room-header">
         <h1>Photobooth Berdua 📸</h1>
         <p class="subtitle">
-          Pratinjau hasil ada di kiri, kamera live di kanan. Host memilih template; Guest mengikuti.
+          Pratinjau hasil ada di kiri, kamera live di kanan. Satu klik mengambil semua foto dengan timer 3s atau 5s sebelum tiap jepretan. Host memilih template; Guest mengikuti.
         </p>
         <p class="room-meta">
           Sesi: {{ sessionId }} — Kamu: {{ store.displayName || (isHost ? 'Host' : 'Guest') }} ({{ isHost ? 'host' : 'guest' }})
@@ -71,11 +71,11 @@
               </BrutalButton>
               <template v-else>
                 <BrutalButton
-                  @click="captureOne"
-                  :disabled="cameraBusy || store.photos.length >= requiredCount"
+                  @click="cameraBusy ? stopSequence() : captureSequence()"
+                  :disabled="!cameraBusy && store.photos.length >= requiredCount"
                   variant="danger"
                 >
-                  {{ cameraBusy ? 'Memotret...' : (store.photos.length > 0 ? 'Foto Berikutnya' : 'Ambil Foto') }}
+                  {{ cameraBusy ? 'Hentikan' : (store.photos.length > 0 ? 'Foto Berikutnya' : 'Ambil Foto') }}
                 </BrutalButton>
                 <BrutalButton
                   v-if="!camera.isActive.value || camera.error"
@@ -162,7 +162,7 @@
               </span>
             </div>
 
-            <p v-if="camera.error" class="error-text">{{ camera.error }}</p>
+            <p v-if="camera.error || captureError" class="error-text">{{ camera.error || captureError }}</p>
           </div>
         </div>
       </div>
@@ -219,6 +219,8 @@ const presenceUsers = duo.presenceUsers
 
 const cameraBusy = ref(false)
 const countdown = ref(0)
+const stopRequested = ref(false)
+const captureError = ref('')
 const copied = ref(false)
 const showEditor = ref(false)
 
@@ -331,39 +333,59 @@ function currentConfig() {
   }
 }
 
-function startSession() {
+async function startSession() {
   if (!isHost.value || !partnerReady.value || sessionStarted.value) return
   sessionStarted.value = true
   store.sessionStarted = true
+  captureError.value = ''
   duo.broadcast('SESSION_START', currentConfig())
+  // Beri jeda agar Guest menerima konfigurasi sebelum countdown pertama.
+  await sleep(50)
+  await captureSequence()
 }
 
-// Satu klik = satu jepretan. Tombol berikutnya mengambil slot berikutnya.
-async function captureOne() {
+// Satu klik mengambil semua slot tersisa. Countdown muncul sebelum tiap jepretan.
+async function captureSequence() {
   if (!isHost.value || !sessionStarted.value || cameraBusy.value) return
   if (!camera.isActive.value) await startCamera()
   cameraBusy.value = true
+  stopRequested.value = false
+  captureError.value = ''
   try {
-    const pose = store.photos.length + 1
-    const seconds = store.timerSeconds || 0
-    duo.broadcast('START_COUNTDOWN', { seconds, pose, cameraMode: store.cameraMode })
-    for (let c = seconds; c > 0; c--) {
-      countdown.value = c
-      await sleep(1000)
-    }
-    countdown.value = 0
+    const total = requiredCount.value
+    while (store.photos.length < total) {
+      const pose = store.photos.length + 1
+      const seconds = store.timerSeconds || 0
+      duo.broadcast('START_COUNTDOWN', { seconds, pose, cameraMode: store.cameraMode })
+      for (let c = seconds; c > 0; c--) {
+        countdown.value = c
+        await sleep(1000)
+        if (stopRequested.value) break
+      }
+      if (stopRequested.value) break
+      countdown.value = 0
 
-    const dataUrl = captureComposite(pose - 1)
-    if (dataUrl) {
+      const dataUrl = captureComposite(pose - 1)
+      if (!dataUrl) {
+        captureError.value = 'Gagal mengambil gambar. Pastikan kamera sudah menyala.'
+        break
+      }
       store.customization.filterBaked = true
       store.addPhoto(dataUrl)
       duo.broadcast('CAPTURE_FRAME', { dataUrl, index: store.photos.length })
     }
-    if (store.photos.length >= requiredCount.value) camera.stop()
+    if (store.photos.length >= total) camera.stop()
   } finally {
     cameraBusy.value = false
+    stopRequested.value = false
     countdown.value = 0
   }
+}
+
+function stopSequence() {
+  stopRequested.value = true
+  countdown.value = 0
+  duo.broadcast('SEQUENCE_STOP', {})
 }
 
 async function startCamera() {
@@ -375,15 +397,20 @@ async function retake() {
   store.removeLastPhoto()
   store.customization.filterBaked = store.photos.length > 0
   showEditor.value = false
+  captureError.value = ''
   duo.broadcast('RETAKE', {})
   await startCamera()
 }
 
 async function endSession() {
   if (!isHost.value) return
+  stopRequested.value = true
+  duo.broadcast('SEQUENCE_STOP', {})
   duo.broadcast('SESSION_END', {})
   sessionStarted.value = false
   store.sessionStarted = false
+  cameraBusy.value = false
+  countdown.value = 0
   try { await updateRoomStatus(store.roomCode, 'closed') } catch (e) { /* ignore */ }
 }
 
@@ -439,20 +466,31 @@ duo.on('CAMERA_MODE', (payload) => {
   if (payload?.mode) store.cameraMode = payload.mode
 })
 
+let guestSequenceStopped = false
+
 duo.on('START_COUNTDOWN', async (payload) => {
   if (isHost.value) return
   const seconds = payload?.seconds || store.timerSeconds || 0
   if (cameraBusy.value) return
+  guestSequenceStopped = false
   cameraBusy.value = true
   try {
     for (let c = seconds; c > 0; c--) {
       countdown.value = c
       await sleep(1000)
+      if (guestSequenceStopped) break
     }
     countdown.value = 0
   } finally {
     cameraBusy.value = false
+    guestSequenceStopped = false
   }
+})
+
+duo.on('SEQUENCE_STOP', () => {
+  if (isHost.value) return
+  guestSequenceStopped = true
+  countdown.value = 0
 })
 
 duo.on('CAPTURE_FRAME', (payload) => {
@@ -471,9 +509,12 @@ duo.on('RETAKE', () => {
 
 duo.on('SESSION_END', () => {
   if (isHost.value) return
+  guestSequenceStopped = true
+  cameraBusy.value = false
   sessionStarted.value = false
   store.sessionStarted = false
   showEditor.value = false
+  countdown.value = 0
 })
 
 duo.on('CHANGE_FILTER', (payload) => {

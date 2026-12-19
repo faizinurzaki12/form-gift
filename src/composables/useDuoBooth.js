@@ -146,8 +146,8 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
 
     // Broadcast: event aplikasi (diteruskan ke handler komponen)
     const appEvents = [
-      'SESSION_START', 'START_COUNTDOWN', 'CAPTURE_FRAME', 'CHANGE_FILTER', 'CHANGE_FRAME',
-      'RETAKE', 'EDITOR_SYNC', 'SESSION_END', 'CAMERA_MODE', 'PHOTO',
+      'SESSION_START', 'START_COUNTDOWN', 'SEQUENCE_STOP', 'CAPTURE_FRAME', 'CHANGE_FILTER',
+      'CHANGE_FRAME', 'RETAKE', 'EDITOR_SYNC', 'SESSION_END', 'CAMERA_MODE', 'PHOTO',
     ]
     appEvents.forEach((ev) => {
       channel.on('broadcast', { event: ev }, ({ payload }) => {
