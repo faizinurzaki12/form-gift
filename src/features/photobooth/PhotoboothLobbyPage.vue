@@ -4,28 +4,26 @@
 
     <div class="lobby-header">
       <h1>Photobooth GiftBooth 📸</h1>
-      <p class="subtitle">Pilih mode dulu. Style, template, dan timer dipilih saat kamera dibuka.</p>
+      <p class="subtitle">Langkah 1 dari 2: pilih mode dulu. Template dipilih di halaman berikutnya.</p>
     </div>
 
     <div class="mode-grid">
       <SquircleCard>
         <h2>Sendiri</h2>
         <p class="subtitle">Satu perangkat, satu kamera. Pilih template favoritmu, lalu jepret foto sesukanya.</p>
-        <BrutalButton @click="startSolo" block style="margin-top:16px;">Mulai Solo</BrutalButton>
+        <BrutalButton @click="goStyle('solo')" block style="margin-top:16px;">Lanjut Pilih Style</BrutalButton>
       </SquircleCard>
 
       <SquircleCard>
         <h2>Berdua</h2>
-        <p class="subtitle">Host membuat sesi dan memilih style. Partner cukup membuka link undangan.</p>
+        <p class="subtitle">Host memilih style, lalu membagikan link. Partner langsung masuk ke kamera.</p>
         <BrutalInput
           v-model="hostName"
           label="Nama Kamu (Host)"
           placeholder="Nama kamu"
           style="margin-top:12px;"
         />
-        <BrutalButton @click="createDuo" :loading="creating" block style="margin-top:12px;">
-          Buat Sesi Berdua
-        </BrutalButton>
+        <BrutalButton @click="goStyle('duo')" block style="margin-top:12px;">Lanjut Pilih Style</BrutalButton>
       </SquircleCard>
     </div>
 
@@ -47,24 +45,11 @@ import { deleteExpiredPhotos } from '../../services/supabase/photobooth.reposito
 const router = useRouter()
 const store = usePhotoboothStore()
 const hostName = ref('')
-const creating = ref(false)
 
-function startSolo() {
+function goStyle(mode) {
   store.reset()
-  router.push('/photobooth/solo')
-}
-
-async function createDuo() {
-  creating.value = true
-  try {
-    const name = hostName.value.trim() || 'Host'
-    const sessionId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : 'sesi-' + Date.now().toString(36)
-    store.reset()
-    store.setSession(sessionId, 'host', name)
-    router.push(`/booth/duo/${sessionId}`)
-  } finally {
-    creating.value = false
-  }
+  if (mode === 'duo') store.displayName = hostName.value.trim() || 'Host'
+  router.push({ path: '/photobooth/style', query: { mode } })
 }
 
 deleteExpiredPhotos().catch(() => {})

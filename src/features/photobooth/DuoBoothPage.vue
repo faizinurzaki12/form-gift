@@ -11,7 +11,7 @@
       <div class="room-header">
         <h1>Photobooth Berdua 📸</h1>
         <p class="subtitle">
-          Host memilih style di kiri, kamera live di kanan. Partner bergabung lewat link undangan.
+          Pratinjau hasil ada di kiri, kamera live di kanan. Host memilih template; Guest mengikuti.
         </p>
         <p class="room-meta">
           Sesi: {{ sessionId }} — Kamu: {{ store.displayName || (isHost ? 'Host' : 'Guest') }} ({{ isHost ? 'host' : 'guest' }})
@@ -36,12 +36,13 @@
       </div>
 
       <div class="studio-layout">
-        <!-- Kiri: style & kontrol host -->
+        <!-- Kiri: pratinjau hasil + pengaturan host -->
         <div class="studio-left">
           <div class="squircle-card">
-            <TemplateStudioPanel
-              :locked="sessionStarted || store.photos.length > 0"
+            <StudioPreviewCard
+              :locked="store.photos.length > 0"
               :readonly="!isHost"
+              @change-template="changeTemplate"
             />
           </div>
 
@@ -51,7 +52,7 @@
 
             <label class="field">
               <span>Posisi Kamera</span>
-              <select v-model="store.cameraMode" class="brutal-input">
+              <select v-model="store.cameraMode" class="brutal-input" :disabled="sessionStarted">
                 <option value="together">Bareng (2 kamera)</option>
                 <option value="host">Host saja</option>
                 <option value="guest">Guest saja</option>
@@ -70,11 +71,18 @@
               </BrutalButton>
               <template v-else>
                 <BrutalButton
-                  @click="startSequence"
+                  @click="captureOne"
                   :disabled="cameraBusy || store.photos.length >= requiredCount"
                   variant="danger"
                 >
                   {{ cameraBusy ? 'Memotret...' : (store.photos.length > 0 ? 'Foto Berikutnya' : 'Ambil Foto') }}
+                </BrutalButton>
+                <BrutalButton
+                  v-if="!camera.isActive.value || camera.error"
+                  @click="startCamera"
+                  variant="secondary"
+                >
+                  Buka Kamera
                 </BrutalButton>
                 <BrutalButton
                   v-if="store.photos.length > 0"
@@ -92,7 +100,6 @@
                 </BrutalButton>
               </template>
             </div>
-            <p class="photo-progress">Foto: {{ store.photos.length }} / {{ requiredCount }}</p>
             <p v-if="!partnerReady" class="hint">Bagikan link undangan. Sesi bisa dimulai setelah partner bergabung.</p>
           </div>
 
@@ -101,12 +108,11 @@
             <p class="subtitle">
               {{ sessionStarted ? 'Host sudah memulai sesi. Ikuti countdown dan biarkan kamera menyala.' : 'Host belum memulai sesi. Kamera dan mikrofonmu sudah aktif.' }}
             </p>
-            <p class="photo-progress">Foto: {{ store.photos.length }} / {{ requiredCount }}</p>
           </div>
         </div>
 
-        <!-- Kanan: kamera live + hasil -->
-        <div class="studio-right">
+        <!-- Kanan: kamera live -->
+        <div class="studio-camera">
           <div class="squircle-card camera-card">
             <h2>Kamera Live</h2>
             <p class="subtitle">Mikrofon bisa dimatikan masing-masing di bawah kamera.</p>
@@ -157,26 +163,19 @@
             </div>
 
             <p v-if="camera.error" class="error-text">{{ camera.error }}</p>
-            <div v-if="store.photos.length" class="photo-results">
-              <figure
-                v-for="(photo, i) in store.photos"
-                :key="i"
-                class="result-item"
-                :style="resultStyle"
-              >
-                <img :src="photo" alt="Foto hasil" />
-                <figcaption>Foto {{ i + 1 }}</figcaption>
-              </figure>
-            </div>
-          </div>
-
-          <div v-if="store.photos.length >= requiredCount" class="squircle-card">
-            <h2>Hasil Foto</h2>
-            <p class="subtitle">Host bisa menambahkan judul/stiker, lalu mengunduh atau mencetak.</p>
-            <StripEditor />
           </div>
         </div>
       </div>
+
+      <div v-if="store.photos.length >= requiredCount" class="squircle-card complete-bar">
+        <div>
+          <h2>Foto lengkap</h2>
+          <p class="subtitle">Semua foto sudah masuk frame. Tambahkan judul atau stiker, lalu ekspor.</p>
+        </div>
+        <BrutalButton @click="showEditor = true">Buka Editor &amp; Ekspor</BrutalButton>
+      </div>
+
+      <StripEditor v-if="showEditor" />
     </template>
   </section>
 </template>
@@ -185,7 +184,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BrutalButton from '../../components/ui/BrutalButton.vue'
-import TemplateStudioPanel from '../../components/photobooth/TemplateStudioPanel.vue'
+import StudioPreviewCard from '../../components/photobooth/StudioPreviewCard.vue'
 import StripEditor from '../../components/photobooth/StripEditor.vue'
 import { useCamera } from '../../composables/useCamera.js'
 import { useDuoBooth } from '../../composables/useDuoBooth.js'
@@ -221,13 +220,9 @@ const presenceUsers = duo.presenceUsers
 const cameraBusy = ref(false)
 const countdown = ref(0)
 const copied = ref(false)
+const showEditor = ref(false)
 
 const requiredCount = computed(() => photoCountForLayout(store.layout))
-const resultStyle = computed(() => ({
-  borderColor: store.customization.borderColor,
-  borderRadius: store.customization.radius + 'px',
-  backgroundColor: store.customization.background,
-}))
 
 const partnerReady = computed(() => (
   presenceUsers.value.length >= 2 || peerFound.value || connected.value
@@ -264,9 +259,15 @@ const slotLabels = computed(() => Array.from({ length: requiredCount.value }, (_
 
 watch(duo.role, (r) => {
   if (r && store.role !== r) {
+    const wasStarted = store.sessionStarted
     store.setSession(sessionId, r, store.displayName || (r === 'host' ? 'Host' : 'Guest'))
+    store.sessionStarted = wasStarted
   }
   if (r === 'guest' && !store.displayName) store.displayName = 'Guest'
+  if (r === 'host' && store.sessionStarted && !sessionStarted.value) {
+    sessionStarted.value = true
+    setTimeout(() => duo.broadcast('SESSION_START', currentConfig()), 50)
+  }
 })
 
 watch(duo.remoteStream, (stream) => {
@@ -276,7 +277,7 @@ watch(remoteVideoRef, (el) => {
   if (el && duo.remoteStream.value) el.srcObject = duo.remoteStream.value
 })
 
-function sleep(ms) { return new Promise((r) => setTimeout(r, ms)) }
+function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)) }
 
 function captureComposite(poseIndex = store.photos.length) {
   const localVideo = camera.videoRef.value
@@ -333,52 +334,62 @@ function currentConfig() {
 function startSession() {
   if (!isHost.value || !partnerReady.value || sessionStarted.value) return
   sessionStarted.value = true
+  store.sessionStarted = true
   duo.broadcast('SESSION_START', currentConfig())
 }
 
-async function startSequence() {
+// Satu klik = satu jepretan. Tombol berikutnya mengambil slot berikutnya.
+async function captureOne() {
   if (!isHost.value || !sessionStarted.value || cameraBusy.value) return
-  if (!camera.isActive.value) await camera.start('user')
+  if (!camera.isActive.value) await startCamera()
   cameraBusy.value = true
   try {
-    const remaining = requiredCount.value - store.photos.length
+    const pose = store.photos.length + 1
     const seconds = store.timerSeconds || 0
-    for (let i = 0; i < remaining; i++) {
-      const pose = store.photos.length + 1
-      duo.broadcast('START_COUNTDOWN', { seconds, pose, cameraMode: store.cameraMode })
-      for (let c = seconds; c > 0; c--) {
-        countdown.value = c
-        await sleep(1000)
-      }
-      countdown.value = 0
-      const dataUrl = captureComposite(pose - 1)
-      if (dataUrl) {
-        store.customization.filterBaked = true
-        store.addPhoto(dataUrl)
-        duo.broadcast('CAPTURE_FRAME', { dataUrl, index: store.photos.length })
-      }
-      await sleep(700)
-      if (store.photos.length >= requiredCount.value) break
+    duo.broadcast('START_COUNTDOWN', { seconds, pose, cameraMode: store.cameraMode })
+    for (let c = seconds; c > 0; c--) {
+      countdown.value = c
+      await sleep(1000)
     }
+    countdown.value = 0
+
+    const dataUrl = captureComposite(pose - 1)
+    if (dataUrl) {
+      store.customization.filterBaked = true
+      store.addPhoto(dataUrl)
+      duo.broadcast('CAPTURE_FRAME', { dataUrl, index: store.photos.length })
+    }
+    if (store.photos.length >= requiredCount.value) camera.stop()
   } finally {
     cameraBusy.value = false
     countdown.value = 0
-    if (store.photos.length >= requiredCount.value) camera.stop()
   }
+}
+
+async function startCamera() {
+  await camera.start('user')
 }
 
 async function retake() {
   if (!isHost.value) return
   store.removeLastPhoto()
   store.customization.filterBaked = store.photos.length > 0
+  showEditor.value = false
   duo.broadcast('RETAKE', {})
-  await camera.start('user')
+  await startCamera()
 }
 
 async function endSession() {
   if (!isHost.value) return
   duo.broadcast('SESSION_END', {})
+  sessionStarted.value = false
+  store.sessionStarted = false
   try { await updateRoomStatus(store.roomCode, 'closed') } catch (e) { /* ignore */ }
+}
+
+function changeTemplate() {
+  if (!isHost.value || store.photos.length > 0) return
+  router.push({ path: '/photobooth/style', query: { mode: 'duo', sessionId } })
 }
 
 async function copyLink() {
@@ -420,6 +431,7 @@ duo.on('SESSION_START', (payload) => {
   if (payload?.cameraMode) store.cameraMode = payload.cameraMode
   if (payload?.customization) store.customization = payload.customization
   sessionStarted.value = true
+  store.sessionStarted = true
 })
 
 duo.on('CAMERA_MODE', (payload) => {
@@ -455,6 +467,13 @@ duo.on('RETAKE', () => {
   if (isHost.value) return
   store.removeLastPhoto()
   store.customization.filterBaked = store.photos.length > 0
+})
+
+duo.on('SESSION_END', () => {
+  if (isHost.value) return
+  sessionStarted.value = false
+  store.sessionStarted = false
+  showEditor.value = false
 })
 
 duo.on('CHANGE_FILTER', (payload) => {
@@ -502,7 +521,7 @@ onMounted(async () => {
   }
   if (!store.customization.templateId) applyTemplatePreset(store, getTemplatePreset('klasik-sepia'))
   store.setMode('duo')
-  await camera.start('user')
+  await startCamera()
 
   try {
     const ms = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -542,16 +561,16 @@ onUnmounted(() => {
 
 .studio-layout {
   display: grid;
-  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
   gap: var(--space-5);
   align-items: start;
 }
-.studio-left, .studio-right { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.studio-left { order: 1; display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.studio-camera { order: 2; display: flex; flex-direction: column; min-width: 0; }
 .host-card h2 { margin-bottom: var(--space-2); }
 .field { display: flex; flex-direction: column; gap: 6px; margin-top: var(--space-3); }
 .field span { font-family: var(--font-display); font-size: 0.85rem; }
 .camera-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
-.photo-progress { font-family: var(--font-display); margin-top: var(--space-3); }
 .hint { font-size: 0.78rem; opacity: 0.7; margin-top: 6px; }
 
 .camera-card h2 { margin-bottom: var(--space-2); }
@@ -576,6 +595,7 @@ onUnmounted(() => {
   position: absolute; inset: 0 0 var(--space-6) 0;
   display: flex; align-items: center; justify-content: center;
   color: #FFFFFF; background-color: rgba(0, 0, 0, 0.45); font-weight: 600;
+  font-size: 0.8rem;
 }
 .countdown-overlay {
   position: absolute; inset: 0 0 var(--space-6) 0;
@@ -589,6 +609,7 @@ onUnmounted(() => {
   padding: 6px 8px; background-color: rgba(255, 255, 255, 0.92);
   font-size: 0.72rem;
 }
+.mic-bar > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mic-btn {
   padding: 4px 10px;
   border: 2px solid var(--color-border);
@@ -597,6 +618,7 @@ onUnmounted(() => {
   font-family: var(--font-display);
   font-size: 0.72rem;
   cursor: pointer;
+  flex: 0 0 auto;
 }
 .mic-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .mic-placeholder { opacity: 0.5; }
@@ -609,16 +631,32 @@ onUnmounted(() => {
 .slot-chip--done { background-color: var(--color-green); }
 .slot-chip--active { background-color: var(--color-yellow); animation: pulse 1s infinite; }
 .error-text { color: var(--color-pink); font-weight: 600; }
-.photo-results {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: var(--space-2); margin-top: var(--space-3);
+.complete-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-4); margin-top: var(--space-5); flex-wrap: wrap;
 }
-.result-item { margin: 0; border-style: solid; border-width: 3px; padding: 5px; text-align: center; }
-.result-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
-.result-item figcaption { font-family: var(--font-display); font-size: 0.68rem; margin-top: 4px; }
+.complete-bar h2 { font-family: var(--font-display); margin-bottom: 2px; }
 
-@media (max-width: 960px) {
-  .studio-layout { grid-template-columns: 1fr; }
-  .camera-grid-live { grid-template-columns: 1fr; }
+@media (max-width: 760px) {
+  .studio-layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-3);
+  }
+  .studio-camera { order: 1; }
+  .studio-left { order: 2; }
+  .camera-grid-live { gap: 6px; }
+  .camera-preview { max-height: 120px; }
+  .camera-card > .subtitle { display: none; }
+  .cam-label { top: 4px; left: 4px; padding: 2px 5px; font-size: 0.6rem; }
+  .mic-bar { padding: 3px 4px; font-size: 0.58rem; }
+  .mic-btn { padding: 2px 6px; font-size: 0.6rem; }
+  .countdown-overlay { font-size: 2rem; text-shadow: 2px 2px 0 var(--color-ink); }
+  .slot-chip { padding: 4px 7px; font-size: 0.65rem; }
+}
+
+@media (max-width: 480px) {
+  .studio-layout { grid-template-columns: 42% minmax(0, 1fr); gap: 8px; }
+  .camera-preview { max-height: 92px; }
+  .camera-card { padding: var(--space-3); }
 }
 </style>

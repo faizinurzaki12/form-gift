@@ -35,6 +35,11 @@ const routes = [
     component: () => import('../features/photobooth/PhotoboothLobbyPage.vue'),
   },
   {
+    path: '/photobooth/style',
+    name: 'photobooth-style',
+    component: () => import('../features/photobooth/PhotoboothStylePage.vue'),
+  },
+  {
     path: '/photobooth/solo',
     name: 'photobooth-solo',
     component: () => import('../features/photobooth/PhotoboothSoloPage.vue'),

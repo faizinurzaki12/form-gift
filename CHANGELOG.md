@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 2.17.0 - 2026-12-20
+
+- Feat: Diskusi 7 - halaman pemilihan template dipisah dari kamera; "Gunakan Template Ini" langsung masuk kamera (dan membuat sesi duo) dengan tombol "Ganti Template" sebelum foto diambil.
+- Fix: Tampilan HP dirapikan: kamera kecil di kiri dan pratinjau hasil di kanan, sedangkan desktop memakai pratinjau di kiri dan kamera di kanan.
+- Feat: Pratinjau menampilkan foto yang sudah dijepret, pilihan orientasi horizontal/vertikal, timer 3s/5s, filter, dan warna bingkai dari template yang bisa diganti.
+- Fix: Hasil foto dan ekspor memakai warna serta frame style template, bukan tema bawaan web; tiap klik kamera mengambil satu foto, termasuk mode berdua.
+- Feat: Editor dua kolom dengan pratinjau di kiri dan pemilih stiker di kanan; stiker bisa dipindah, diperbesar/diperkecil, dan dimiringkan langsung dari frame.
+- Test: Build dan unit test lulus.
+
 ## 2.16.0 - 2026-12-20
 
 - Feat: Diskusi 4-6 - alur pilih mode dulu, lalu style/template dipilih saat kamera dibuka dengan pratinjau berbingkai yang dipakai setelah tombol "Gunakan Template".

@@ -8,6 +8,7 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
   const sessionId = ref(null)    // id sesi duo (/booth/duo/:sessionId)
   const roomCode = ref(null)     // kompatibilitas lama
   const role = ref(null)          // 'host' | 'guest'
+  const sessionStarted = ref(false) // sesi duo sudah dimulai Host
   const mode = ref('single')      // 'single' | 'two' | 'duo'
   const displayName = ref('')
   const photos = ref([])         // dataURL foto yang diambil (gabungan host+guest)
@@ -43,6 +44,7 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
     sessionId.value = id
     roomCode.value = id
     role.value = roleValue
+    sessionStarted.value = false
     displayName.value = name || displayName.value || ''
     mode.value = 'duo'
   }
@@ -51,6 +53,7 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
     roomCode.value = code
     sessionId.value = code
     role.value = roleValue
+    sessionStarted.value = false
     displayName.value = name || displayName.value || ''
     mode.value = 'two'
   }
@@ -67,6 +70,7 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
     sessionId.value = null
     roomCode.value = null
     role.value = null
+    sessionStarted.value = false
     mode.value = 'single'
     displayName.value = ''
     photos.value = []
@@ -98,5 +102,5 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
 
   function setMode(m) { mode.value = m }
 
-  return { sessionId, roomCode, role, mode, displayName, photos, layout, orientation, timerSeconds, cameraMode, customization, isHost, setSession, setRoom, setMode, addPhoto, removeLastPhoto, reset }
+  return { sessionId, roomCode, role, sessionStarted, mode, displayName, photos, layout, orientation, timerSeconds, cameraMode, customization, isHost, setSession, setRoom, setMode, addPhoto, removeLastPhoto, reset }
 })

@@ -30,6 +30,18 @@ export function photoCountForLayout(layout) {
   }
 }
 
+// Radius sudut foto mengikuti frame style yang dipilih, bukan tema web.
+export function photoRadiusForFrame(frameStyle, radius = 0) {
+  const value = Math.max(0, Number(radius) || 0)
+  switch (frameStyle) {
+    case 'sharp': return 0
+    case 'polaroid': return Math.min(value, 4)
+    case 'film': return Math.min(value, 2)
+    case 'minimalist': return Math.min(value, 8)
+    default: return value
+  }
+}
+
 // Konfigurasi grid CSS untuk editor berdasarkan layout + orientasi.
 export function gridForLayout(layout, orientation = 'vertical') {
   const horizontal = orientation === 'horizontal'

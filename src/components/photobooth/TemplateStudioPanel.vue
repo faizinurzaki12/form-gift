@@ -93,40 +93,6 @@
             </button>
           </div>
 
-          <h3 class="section-title">4. Filter &amp; Bingkai</h3>
-          <label class="field">
-            <span>Filter foto</span>
-            <select v-model="store.customization.filter" class="brutal-input" :disabled="locked">
-              <option value="natural">Natural</option>
-              <option value="vintage">Vintage</option>
-              <option value="grainy">Grainy</option>
-              <option value="bw">Hitam Putih</option>
-              <option value="soft">Soft Tone</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Bingkai foto</span>
-            <select v-model="store.customization.frameStyle" class="brutal-input" :disabled="locked">
-              <option value="sharp">Sudut Tegas / Kotak</option>
-              <option value="rounded">Sudut Melengkung</option>
-              <option value="polaroid">Polaroid Klasik</option>
-              <option value="film">Strip Film</option>
-              <option value="minimalist">Minimalis</option>
-            </select>
-          </label>
-          <div class="color-row">
-            <span>Warna bingkai</span>
-            <button
-              v-for="frame in frameColors"
-              :key="frame.bg"
-              type="button"
-              class="color-chip"
-              :style="{ backgroundColor: frame.bg, borderColor: frame.border }"
-              :disabled="locked"
-              :title="frame.name"
-              @click="setFrame(frame.bg, frame.border)"
-            ></button>
-          </div>
         </template>
 
         <div v-else class="guest-summary">
@@ -147,7 +113,6 @@ import { usePhotoboothStore } from '../../stores/photobooth.store.js'
 import {
   PHOTOBOOTH_TEMPLATE_CATEGORIES,
   getTemplatePreset,
-  applyTemplatePreset,
 } from '../../data/photoboothTemplates.js'
 import { filterToCss, gridForLayout, photoCountForLayout } from '../../utils/photobooth.js'
 
@@ -155,16 +120,10 @@ const props = defineProps({
   locked: { type: Boolean, default: false },
   readonly: { type: Boolean, default: false },
 })
+const emit = defineEmits(['apply'])
 
 const store = usePhotoboothStore()
 const categories = PHOTOBOOTH_TEMPLATE_CATEGORIES
-const frameColors = [
-  { name: 'Putih', bg: '#FFFFFF', border: '#1A1A1A' },
-  { name: 'Hitam', bg: '#1A1A1A', border: '#FFFFFF' },
-  { name: 'Kuning', bg: '#FFD93D', border: '#1A1A1A' },
-  { name: 'Pink', bg: '#FF6B9D', border: '#1A1A1A' },
-  { name: 'Biru', bg: '#4D96FF', border: '#FFFFFF' },
-]
 
 const picked = ref(null)
 const activePreset = computed(() => getTemplatePreset(store.customization.templateId))
@@ -210,15 +169,10 @@ function pick(preset) {
 
 function apply() {
   if (props.locked || props.readonly || !picked.value) return
-  applyTemplatePreset(store, picked.value)
+  emit('apply', picked.value)
   picked.value = null
 }
 
-function setFrame(bg, border) {
-  if (props.locked || props.readonly) return
-  store.customization.background = bg
-  store.customization.borderColor = border
-}
 </script>
 
 <style scoped>
@@ -303,7 +257,7 @@ function setFrame(bg, border) {
 .preview-placeholder { opacity: 0.45; font-family: var(--font-display); }
 .hint { font-size: 0.78rem; opacity: 0.7; margin-top: 6px; }
 .section-title { font-family: var(--font-display); font-size: 1rem; margin-top: var(--space-4); }
-.timer-options, .color-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.timer-options { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .option-btn {
   padding: 8px 14px;
   border: 2px solid var(--color-border);
@@ -314,10 +268,6 @@ function setFrame(bg, border) {
 }
 .option-btn--active { background-color: var(--color-yellow); }
 .option-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.field { display: flex; flex-direction: column; gap: 6px; margin-top: var(--space-2); }
-.field span { font-family: var(--font-display); font-size: 0.85rem; }
-.color-chip { width: 28px; height: 28px; border: 2px solid; border-radius: 8px; cursor: pointer; }
-.color-chip:disabled { cursor: not-allowed; }
 .guest-summary p { margin: 4px 0; font-size: 0.85rem; }
 
 @media (max-width: 900px) {
