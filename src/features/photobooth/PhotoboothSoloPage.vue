@@ -1,91 +1,82 @@
 <template>
   <section class="page-container">
     <BrutalButton variant="ghost" @click="goBack" style="margin-bottom:12px;">← Kembali</BrutalButton>
+
     <div class="room-header">
       <h1>Photobooth Sendiri 📸</h1>
-      <p class="room-meta">Mode solo — satu perangkat, satu kamera</p>
+      <p class="subtitle">Atur style di sebelah kiri, ambil foto di sebelah kanan. Hasil langsung tersimpan.</p>
     </div>
 
-    <!-- Kamera di atas -->
-    <div class="squircle-card camera-card">
-      <div class="camera-preview solo">
-        <video ref="videoRef" autoplay playsinline muted class="camera-video"></video>
-        <div v-if="countdown > 0" class="countdown-overlay">{{ countdown }}</div>
-      </div>
-      <p v-if="camera.error || cameraError" class="error-text">{{ camera.error || cameraError }}</p>
-      <BrutalButton v-if="camera.error || cameraError" @click="startCamera" variant="secondary">Buka Kamera</BrutalButton>
-    </div>
-
-    <!-- Pilih layout -->
-    <div class="squircle-card" style="margin-top:16px;">
-      <h3>Layout Foto</h3>
-      <div class="layout-options">
-        <button
-          v-for="opt in layoutOptions"
-          :key="opt.value"
-          type="button"
-          class="layout-btn"
-          :class="{ 'layout-btn--active': store.layout === opt.value }"
-          @click="store.layout = opt.value"
-          :disabled="store.photos.length > 0"
-        >
-          {{ opt.label }} ({{ opt.count }} foto)
-        </button>
+    <div class="studio-layout">
+      <!-- Kiri: style & template -->
+      <div class="studio-left">
+        <div class="squircle-card">
+          <TemplateStudioPanel :locked="store.photos.length > 0" />
+        </div>
       </div>
 
-      <!-- Timer -->
-      <div class="timer-options">
-        <span>Timer:</span>
-        <button
-          v-for="t in [0, 3, 5, 10]"
-          :key="t"
-          type="button"
-          class="timer-btn"
-          :class="{ 'timer-btn--active': store.timerSeconds === t }"
-          @click="store.timerSeconds = t"
-        >
-          {{ t === 0 ? 'Tanpa' : t + 's' }}
-        </button>
-      </div>
-    </div>
+      <!-- Kanan: kamera + hasil -->
+      <div class="studio-right">
+        <div class="squircle-card camera-card">
+          <h2>Kamera</h2>
+          <p class="subtitle">Klik "Buka Kamera" bila kamera belum menyala.</p>
+          <div class="camera-preview">
+            <video ref="videoRef" autoplay playsinline muted class="camera-video"></video>
+            <div v-if="countdown > 0" class="countdown-overlay">{{ countdown }}</div>
+            <div v-if="!camera.isActive.value" class="cam-waiting">Kamera belum dibuka</div>
+          </div>
 
-    <!-- Aksi -->
-    <div class="squircle-card camera-actions-card" style="margin-top:16px;">
-      <div class="camera-actions">
-        <BrutalButton
-          @click="handleCapture"
-          :disabled="cameraBusy || store.photos.length >= requiredCount"
-          variant="danger"
-        >
-          {{ cameraBusy ? '...' : 'Ambil Foto' }}
-        </BrutalButton>
-        <BrutalButton
-          v-if="store.photos.length < requiredCount"
-          @click="handleCapture"
-          :disabled="cameraBusy"
-          variant="secondary"
-        >
-          Lanjut Foto
-        </BrutalButton>
-        <BrutalButton
-          v-if="store.photos.length > 0 && store.photos.length <= requiredCount"
-          @click="retakeLast"
-          variant="ghost"
-        >
-          Ambil Ulang
-        </BrutalButton>
-        <span class="photo-progress">Foto: {{ store.photos.length }} / {{ requiredCount }}</span>
-      </div>
+          <div class="camera-actions">
+            <BrutalButton
+              @click="handleCapture"
+              :disabled="cameraBusy || store.photos.length >= requiredCount"
+              variant="danger"
+            >
+              {{ cameraBusy ? 'Memotret...' : (store.photos.length > 0 ? 'Foto Berikutnya' : 'Ambil Foto') }}
+            </BrutalButton>
+            <BrutalButton
+              v-if="!camera.isActive.value || camera.error || cameraError"
+              @click="startCamera"
+              variant="secondary"
+            >
+              Buka Kamera
+            </BrutalButton>
+            <BrutalButton
+              v-if="store.photos.length > 0"
+              @click="retakeLast"
+              variant="ghost"
+            >
+              Ambil Ulang
+            </BrutalButton>
+          </div>
 
-      <div class="photo-thumbs">
-        <img v-for="(p, i) in store.photos" :key="i" :src="p" alt="foto" />
-      </div>
-    </div>
+          <p v-if="camera.error || cameraError" class="error-text">{{ camera.error || cameraError }}</p>
+          <p class="photo-progress">Foto: {{ store.photos.length }} / {{ requiredCount }}</p>
+        </div>
 
-    <!-- Lanjut editor -->
-    <div v-if="store.photos.length >= requiredCount" class="squircle-card" style="margin-top:16px;">
-      <h3>Foto lengkap! Lanjut custom.</h3>
-      <BrutalButton @click="showEditor = true" block>Lanjut ke Editor Custom</BrutalButton>
+        <div class="squircle-card results-card">
+          <h2>Hasil Foto</h2>
+          <p class="subtitle">Foto tersimpan otomatis mengikuti bingkai template.</p>
+          <div v-if="store.photos.length" class="photo-results">
+            <figure
+              v-for="(photo, i) in store.photos"
+              :key="i"
+              class="result-item"
+              :style="resultStyle"
+            >
+              <img :src="photo" alt="Foto hasil" />
+              <figcaption>Foto {{ i + 1 }}</figcaption>
+            </figure>
+          </div>
+          <p v-else class="empty-hint">Belum ada foto. Mulai dengan tombol "Ambil Foto".</p>
+        </div>
+
+        <div v-if="store.photos.length >= requiredCount" class="squircle-card">
+          <h2>Foto lengkap</h2>
+          <p class="subtitle">Tambahkan judul atau stiker, lalu unduh PNG atau cetak.</p>
+          <BrutalButton @click="showEditor = true" block>Buka Editor &amp; Ekspor</BrutalButton>
+        </div>
+      </div>
     </div>
 
     <StripEditor v-if="showEditor" />
@@ -95,11 +86,13 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import SquircleCard from '../../components/ui/SquircleCard.vue'
 import BrutalButton from '../../components/ui/BrutalButton.vue'
+import TemplateStudioPanel from '../../components/photobooth/TemplateStudioPanel.vue'
+import StripEditor from '../../components/photobooth/StripEditor.vue'
 import { useCamera } from '../../composables/useCamera.js'
 import { usePhotoboothStore } from '../../stores/photobooth.store.js'
-import StripEditor from '../../components/photobooth/StripEditor.vue'
+import { getTemplatePreset, applyTemplatePreset } from '../../data/photoboothTemplates.js'
+import { filterToCss, photoCountForLayout } from '../../utils/photobooth.js'
 
 const router = useRouter()
 const store = usePhotoboothStore()
@@ -111,19 +104,23 @@ const countdown = ref(0)
 const showEditor = ref(false)
 const cameraError = ref('')
 
-const layoutOptions = [
-  { value: '2-horizontal', label: '2 Foto Berdampingan', count: 2 },
-  { value: '2x2', label: 'Grid 2x2', count: 4 },
-  { value: '3x3', label: 'Grid 3x3', count: 9 },
-]
-
-const requiredCount = computed(() => {
-  const opt = layoutOptions.find((o) => o.value === store.layout)
-  return opt ? opt.count : 2
-})
+const requiredCount = computed(() => photoCountForLayout(store.layout))
+const resultStyle = computed(() => ({
+  borderColor: store.customization.borderColor,
+  borderRadius: store.customization.radius + 'px',
+  backgroundColor: store.customization.background,
+}))
 
 onMounted(async () => {
-  store.reset()
+  if (!store.customization.templateId) {
+    store.reset()
+    applyTemplatePreset(store, getTemplatePreset('klasik-sepia'))
+  }
+  // Bersihkan sisa sesi lain, tapi pertahankan template pilihan.
+  store.photos = []
+  store.sessionId = null
+  store.roomCode = null
+  store.role = null
   store.setMode('single')
   await startCamera()
 })
@@ -150,12 +147,13 @@ async function handleCapture() {
       }
       countdown.value = 0
     }
-    const dataUrl = camera.capture()
-    if (dataUrl) store.addPhoto(dataUrl)
-    // Setelah jumlah foto terpenuhi, kamera otomatis mati
-    if (store.photos.length >= requiredCount.value) {
-      camera.stop()
+    // Filter preset di-bakar ke gambar agar hasil export tidak bergantung CSS.
+    const dataUrl = camera.capture(filterToCss(store.customization.filter))
+    if (dataUrl) {
+      store.customization.filterBaked = true
+      store.addPhoto(dataUrl)
     }
+    if (store.photos.length >= requiredCount.value) camera.stop()
   } finally {
     cameraBusy.value = false
     countdown.value = 0
@@ -165,6 +163,7 @@ async function handleCapture() {
 async function retakeLast() {
   if (!store.photos.length) return
   store.photos.pop()
+  store.customization.filterBaked = store.photos.length > 0
   showEditor.value = false
   await startCamera()
 }
@@ -177,85 +176,79 @@ function goBack() {
 </script>
 
 <style scoped>
-.room-header { margin-bottom: var(--space-4); }
-.room-meta { opacity: 0.7; }
-.layout-options, .timer-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+.room-header { margin-bottom: var(--space-5); }
+.subtitle { opacity: 0.7; font-size: 0.9rem; line-height: 1.5; }
+.studio-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
 }
-.layout-btn, .timer-btn {
-  padding: 8px 12px;
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-squircle);
-  background-color: #FFFFFF;
-  font-family: var(--font-display);
-  cursor: pointer;
-}
-.layout-btn--active, .timer-btn--active {
-  background-color: var(--color-yellow);
-}
-.layout-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+.studio-left, .studio-right { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.camera-card h2, .results-card h2 { font-family: var(--font-display); margin-bottom: var(--space-2); }
 .camera-card { text-align: center; }
 .camera-preview {
   position: relative;
-  display: block;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-squircle);
   overflow: hidden;
   box-shadow: var(--shadow-brutal);
   aspect-ratio: 4 / 3;
   width: 100%;
-  max-width: 640px;
   background-color: #d9d3c8;
-  margin: 0 auto;
+  margin-top: var(--space-3);
 }
-.camera-preview.solo { display: block; }
-.camera-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1);
-}
+.camera-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .countdown-overlay {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 5rem;
+  font-size: 4.5rem;
   font-family: var(--font-display);
   color: #FFFFFF;
   text-shadow: 4px 4px 0 var(--color-ink);
-  background-color: rgba(0,0,0,0.35);
+  background-color: rgba(0, 0, 0, 0.35);
+}
+.cam-waiting {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  background-color: rgba(0, 0, 0, 0.45);
+  font-weight: 600;
 }
 .camera-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   justify-content: center;
   margin-top: var(--space-4);
   flex-wrap: wrap;
 }
-.camera-actions-card { text-align: center; }
-.photo-progress { font-family: var(--font-display); }
-.photo-thumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  justify-content: center;
-  margin-top: var(--space-4);
+.photo-progress { font-family: var(--font-display); margin-top: var(--space-2); }
+.photo-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
-.photo-thumbs img {
-  width: 60px;
-  height: 60px;
-  object-fit: cover;
-  border: 2px solid var(--color-border);
-  border-radius: 8px;
+.result-item {
+  margin: 0;
+  border-style: solid;
+  border-width: 3px;
+  padding: 6px;
+  text-align: center;
 }
+.result-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.result-item figcaption { font-family: var(--font-display); font-size: 0.72rem; margin-top: 6px; }
+.empty-hint { opacity: 0.7; font-size: 0.85rem; }
 .error-text { color: var(--color-pink); font-weight: 600; }
+
+@media (max-width: 960px) {
+  .studio-layout { grid-template-columns: 1fr; }
+}
 </style>

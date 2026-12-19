@@ -1,6 +1,6 @@
 {
-  "name": "Birthday Surprise",
-  "short_name": "Birthday",
+  "name": "GiftBooth",
+  "short_name": "GiftBooth",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFF7EC",

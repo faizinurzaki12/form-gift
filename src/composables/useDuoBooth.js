@@ -25,6 +25,8 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
   const error = ref(null)
   const channelStatus = ref('connecting')
   const presenceUsers = ref([])
+  // Sesi baru dimulai oleh Host; Guest membuka alur foto setelah event ini.
+  const sessionStarted = ref(false)
 
   // WebRTC (role ref diserahkan agar dinamis)
   const webrtc = useWebRTC(channelRef, localStream, role, audioStream)
@@ -144,8 +146,8 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
 
     // Broadcast: event aplikasi (diteruskan ke handler komponen)
     const appEvents = [
-      'START_COUNTDOWN', 'CAPTURE_FRAME', 'CHANGE_FILTER', 'CHANGE_FRAME',
-      'RETAKE', 'EDITOR_SYNC', 'SESSION_END', 'PHOTO',
+      'SESSION_START', 'START_COUNTDOWN', 'CAPTURE_FRAME', 'CHANGE_FILTER', 'CHANGE_FRAME',
+      'RETAKE', 'EDITOR_SYNC', 'SESSION_END', 'CAMERA_MODE', 'PHOTO',
     ]
     appEvents.forEach((ev) => {
       channel.on('broadcast', { event: ev }, ({ payload }) => {
@@ -179,6 +181,7 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
     }
     decided = false
     role.value = null
+    sessionStarted.value = false
   }
 
   onUnmounted(() => leave())
@@ -192,6 +195,7 @@ export function useDuoBooth(sessionId, localStream, displayNameRef, audioStream)
     peerFound: rtc.peerFound,
     iceState: rtc.iceState,
     channelStatus,
+    sessionStarted,
     roomFull,
     error,
     presenceUsers,

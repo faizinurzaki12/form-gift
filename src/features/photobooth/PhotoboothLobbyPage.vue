@@ -1,29 +1,37 @@
 <template>
   <section class="page-container">
     <BrutalButton variant="ghost" @click="$router.push('/')" style="margin-bottom:12px;">← Kembali</BrutalButton>
-    <h1>Photobooth 📸</h1>
-    <p class="subtitle">Pilih mode photobooth.</p>
 
-    <div class="grid grid-3">
+    <div class="lobby-header">
+      <h1>Photobooth GiftBooth 📸</h1>
+      <p class="subtitle">Pilih mode dulu. Style, template, dan timer dipilih saat kamera dibuka.</p>
+    </div>
+
+    <div class="mode-grid">
       <SquircleCard>
         <h2>Sendiri</h2>
-        <p>Satu perangkat, satu kamera. Foto berurutan + custom frame.</p>
-        <router-link to="/photobooth/solo" class="brutal-btn" style="margin-top:12px; display:inline-flex;">Mulai Solo</router-link>
+        <p class="subtitle">Satu perangkat, satu kamera. Pilih template favoritmu, lalu jepret foto sesukanya.</p>
+        <BrutalButton @click="startSolo" block style="margin-top:16px;">Mulai Solo</BrutalButton>
       </SquircleCard>
 
       <SquircleCard>
-        <h2>Photobooth Berdua</h2>
-        <p>Buat sesi otomatis dan bagikan link undangan. Tanpa kode manual.</p>
-        <BrutalInput v-model="hostName" label="Nama Kamu (host)" placeholder="Nama kamu" style="margin-top:8px;" />
-        <BrutalButton @click="createDuo" :loading="creating" block style="margin-top:12px;">Buat Sesi Berdua</BrutalButton>
-      </SquircleCard>
-
-      <SquircleCard>
-        <h2>Pengaturan</h2>
-        <p>Ubah gaya tampilan (style) dan warna tema aplikasi.</p>
-        <router-link to="/settings" class="brutal-btn" style="margin-top:12px; display:inline-flex;">Buka Pengaturan</router-link>
+        <h2>Berdua</h2>
+        <p class="subtitle">Host membuat sesi dan memilih style. Partner cukup membuka link undangan.</p>
+        <BrutalInput
+          v-model="hostName"
+          label="Nama Kamu (Host)"
+          placeholder="Nama kamu"
+          style="margin-top:12px;"
+        />
+        <BrutalButton @click="createDuo" :loading="creating" block style="margin-top:12px;">
+          Buat Sesi Berdua
+        </BrutalButton>
       </SquircleCard>
     </div>
+
+    <p class="settings-link">
+      Ingin mengubah tema aplikasi? <router-link to="/settings">Buka Pengaturan</router-link>
+    </p>
   </section>
 </template>
 
@@ -40,6 +48,11 @@ const router = useRouter()
 const store = usePhotoboothStore()
 const hostName = ref('')
 const creating = ref(false)
+
+function startSolo() {
+  store.reset()
+  router.push('/photobooth/solo')
+}
 
 async function createDuo() {
   creating.value = true
@@ -58,5 +71,16 @@ deleteExpiredPhotos().catch(() => {})
 </script>
 
 <style scoped>
-.subtitle { opacity: 0.7; margin-bottom: var(--space-6); }
+.lobby-header { margin-bottom: var(--space-6); }
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+.mode-grid h2 { font-family: var(--font-display); margin-bottom: var(--space-2); }
+.settings-link { margin-top: var(--space-6); font-size: 0.85rem; opacity: 0.75; }
+.settings-link a { font-weight: 700; }
+@media (max-width: 720px) {
+  .mode-grid { grid-template-columns: 1fr; }
+}
 </style>

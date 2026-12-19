@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 2.16.0 - 2026-12-20
+
+- Feat: Diskusi 4-6 - alur pilih mode dulu, lalu style/template dipilih saat kamera dibuka dengan pratinjau berbingkai yang dipakai setelah tombol "Gunakan Template".
+- Feat: Kamera di kanan dan panel style di kiri (solo & berdua), hasil jepretan tersimpan dengan bingkai template, timer dibatasi 3s dan 5s, tombol ambil foto disatukan dengan tombol buka kamera.
+- Fix: Semua footer memakai teks "GiftBooth"; tombol mute mikrofon dipindah ke bawah kamera untuk Host dan Guest masing-masing.
+- Feat: Galeri template menjadi 6 kategori dengan 6 preset tiap kategori (36 total) yang tetap berada pada tema masing-masing.
+- Test: Build dan unit test lulus.
+
+## 2.15.0 - 2026-12-20
+
+- Feat: Diskusi photobooth - Host yang memulai sesi, Guest menunggu, pilihan template/timer/style oleh Host, dan status panggilan ala WhatsApp.
+- Feat: Galeri 6 kategori template photobooth orisinal (Klasik, Polaroid, Film, 4-Cut, Hitam Putih, Birthday) yang terpisah dari tema bawaan web.
+- Feat: Layout capture responsif berbeda di HP dan desktop, posisi kamera per slot, serta filter yang melekat saat pengambilan foto.
+- Feat: Hasil cetak PNG resolusi tinggi + dialog print, sama untuk mode solo dan berdua.
+- Feat: Nama aplikasi diganti menjadi GiftBooth pada judul halaman, manifest, navbar, beranda, README, dan dokumentasi proyek.
+- Test: Build dan unit test lulus.
+
 ## 2.14.6 - 2026-12-01
 
 - Fix: Revisi 6 - handshake polling PEER_HELLO, TURN server, status koneksi WebRTC.

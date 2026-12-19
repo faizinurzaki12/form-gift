@@ -5,7 +5,7 @@
     <div ref="bgRef" class="app-bg"></div>
 
     <header class="app-header">
-      <router-link to="/" class="app-logo">🎂 Birthday Surprise</router-link>
+      <router-link to="/" class="app-logo">GiftBooth</router-link>
       <nav class="app-nav">
         <router-link to="/my-gifts" class="app-nav__link">Hadiah Saya</router-link>
         <router-link to="/photobooth" class="app-nav__link">Photobooth</router-link>
@@ -18,7 +18,7 @@
     </main>
 
     <footer class="app-footer">
-      <p>Dibuat dengan cinta ❤️ — Birthday Surprise</p>
+      <p>GiftBooth</p>
     </footer>
   </div>
 </template>

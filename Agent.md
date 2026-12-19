@@ -1,10 +1,10 @@
-# Agent.md — Birthday Surprise (Rencana & Arsitektur)
+# Agent.md — GiftBooth (Rencana & Arsitektur)
 
-> Dokumen ini adalah rencana final proyek "Birthday Surprise". Saat implementasi, salin/adaptasi menjadi `Agent.md` di root proyek.
+> Dokumen ini adalah rencana final proyek "GiftBooth". Saat implementasi, salin/adaptasi menjadi `Agent.md` di root proyek.
 
 ## 1. Judul & Deskripsi
-- **Judul:** Birthday Surprise
-- **Deskripsi:** Website hadiah ulang tahun ala "gift link": pengguna memilih jenis hadiah, mempersonalisasi (pesan, nama, foto, musik), lalu mendapat link unik untuk dibagikan. Penerima membuka link dan melihat pengalaman surprise. Plus fitur Photobooth real-time berbasis kode ruangan.
+- **Judul:** GiftBooth
+- **Deskripsi:** Website kartu ucapan + photobooth ala "gift link": pengguna memilih jenis hadiah, mempersonalisasi (pesan, nama, foto, musik), lalu mendapat link unik untuk dibagikan. Photobooth bisa dijalankan sendiri atau berdua lewat link undangan, dengan template strip/polaroid, panggilan WebRTC, dan hasil cetak PNG.
 - **Inspirasi alur:** gifft.me (hanya alur, bukan style/warna/font — desain original).
 
 ## 2. Fitur

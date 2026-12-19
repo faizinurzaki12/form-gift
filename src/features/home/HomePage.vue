@@ -1,8 +1,8 @@
 <template>
   <section class="page-container">
     <div class="home-hero">
-      <h1>Birthday Surprise 🎂</h1>
-      <p>Pilih jenis hadiah, personalisasi, lalu bagikan link surprise-nya!</p>
+      <h1>GiftBooth</h1>
+      <p>Kartu ucapan + photobooth dalam satu link. Personalisasi, lalu bagikan surprise-nya!</p>
     </div>
 
     <div class="grid grid-3">
@@ -28,7 +28,7 @@ const gifts = [
   { type: 'lover-greeting', icon: '💖', title: 'Ucapan ke Pacar', description: 'Ucapan manis untuk pasangan.', color: 'var(--color-pink)' },
   { type: 'love-letter', icon: '💌', title: 'Surat Cinta', description: 'Surat cinta digital dengan foto.', color: 'var(--color-purple)' },
   { type: 'birthday-cake', icon: '🎂', title: 'Kue Ulang Tahun', description: 'Kue virtual tiup lilin + musik.', color: 'var(--color-yellow)' },
-  { type: 'photobooth', icon: '📸', title: 'Photobooth', description: 'Foto bersama via kode ruangan.', color: 'var(--color-blue)' },
+  { type: 'photobooth', icon: '📸', title: 'Photobooth', description: 'Foto solo/berdua real-time, strip & polaroid.', color: 'var(--color-blue)' },
 ]
 </script>
 

@@ -14,18 +14,27 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
   const layout = ref('strip-1x4') // 'strip-1x3' | 'strip-1x4' | 'grid-2x2' | 'grid-3x3' | 'grid-4x4'
   const orientation = ref('vertical') // 'vertical' | 'horizontal'
   const timerSeconds = ref(3)     // default 3 detik
+  // Posisi kamera saat capture berdua: together | host | guest | alternate
+  const cameraMode = ref('together')
   const customization = ref({
     background: '#FFFFFF',
+    pattern: 'none',
     borderColor: '#1A1A1A',
+    textColor: '#1A1A1A',
+    font: "'Space Grotesk', sans-serif",
     borderWidth: 3,
     radius: 16,
     gap: 8,
     stickerSize: 48,
     stickers: [], // {id, emoji, x, y, size, rotation}
     title: '',
-    footer: '',
+    footer: 'GiftBooth',
     filter: 'natural', // natural | vintage | grainy | bw | soft
+    filterBaked: false, // true jika filter sudah diterapkan saat capture
     frameStyle: 'rounded', // sharp | rounded | polaroid | film | minimalist
+    templateId: '',
+    templateName: '',
+    templateCategory: '',
   })
 
   const isHost = computed(() => role.value === 'host')
@@ -64,22 +73,30 @@ export const usePhotoboothStore = defineStore('photobooth', () => {
     layout.value = 'strip-1x4'
     orientation.value = 'vertical'
     timerSeconds.value = 3
+    cameraMode.value = 'together'
     customization.value = {
       background: '#FFFFFF',
+      pattern: 'none',
       borderColor: '#1A1A1A',
+      textColor: '#1A1A1A',
+      font: "'Space Grotesk', sans-serif",
       borderWidth: 3,
       radius: 16,
       gap: 8,
       stickerSize: 48,
       stickers: [],
       title: '',
-      footer: '',
+      footer: 'GiftBooth',
       filter: 'natural',
+      filterBaked: false,
       frameStyle: 'rounded',
+      templateId: '',
+      templateName: '',
+      templateCategory: '',
     }
   }
 
   function setMode(m) { mode.value = m }
 
-  return { sessionId, roomCode, role, mode, displayName, photos, layout, orientation, timerSeconds, customization, isHost, setSession, setRoom, setMode, addPhoto, removeLastPhoto, reset }
+  return { sessionId, roomCode, role, mode, displayName, photos, layout, orientation, timerSeconds, cameraMode, customization, isHost, setSession, setRoom, setMode, addPhoto, removeLastPhoto, reset }
 })

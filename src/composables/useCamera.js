@@ -42,19 +42,29 @@ export function useCamera() {
     isActive.value = false
   }
 
-  // Ambil snapshot dari video ke canvas -> dataURL (jpeg)
-  function capture() {
+  // Ambil snapshot dari video ke canvas -> dataURL (jpeg berkualitas tinggi)
+  // filterCss bisa diisi dari helper `filterToCss` agar filter melekat saat capture.
+  function capture(filterCss = 'none', mirror = true) {
     if (!videoRef.value || !isActive.value) return null
     const video = videoRef.value
+    const sourceWidth = video.videoWidth || 1280
+    const sourceHeight = video.videoHeight || 720
+    // Batalkan upscale berlebihan, tapi selalu usahakan minimal 1280px.
+    const scale = Math.min(1, 1280 / sourceWidth)
     const canvas = document.createElement('canvas')
-    canvas.width = video.videoWidth || 640
-    canvas.height = video.videoHeight || 480
+    canvas.width = Math.round(sourceWidth * scale)
+    canvas.height = Math.round(sourceHeight * scale)
     const ctx = canvas.getContext('2d')
+    ctx.filter = filterCss || 'none'
+    ctx.save()
     // Mirror horizontal agar seperti selfie
-    ctx.translate(canvas.width, 0)
-    ctx.scale(-1, 1)
+    if (mirror) {
+      ctx.translate(canvas.width, 0)
+      ctx.scale(-1, 1)
+    }
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
-    return canvas.toDataURL('image/jpeg', 0.92)
+    ctx.restore()
+    return canvas.toDataURL('image/jpeg', 0.95)
   }
 
   onUnmounted(() => stop())
