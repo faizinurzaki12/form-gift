@@ -47,8 +47,9 @@ export function useCamera() {
   function capture(filterCss = 'none', mirror = true) {
     if (!videoRef.value || !isActive.value) return null
     const video = videoRef.value
-    const sourceWidth = video.videoWidth || 1280
-    const sourceHeight = video.videoHeight || 720
+    if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return null
+    const sourceWidth = video.videoWidth
+    const sourceHeight = video.videoHeight
     // Batalkan upscale berlebihan, tapi selalu usahakan minimal 1280px.
     const scale = Math.min(1, 1280 / sourceWidth)
     const canvas = document.createElement('canvas')

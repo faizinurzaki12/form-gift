@@ -390,10 +390,11 @@ async function saveToSupabase() {
   letter-spacing: 0.02em;
 }
 .strip__grid { display: grid; }
+.strip__photo { background-color: rgba(0, 0, 0, 0.04); }
 .strip__photo img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   display: block;
 }
 

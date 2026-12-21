@@ -436,7 +436,8 @@ async function endSession() {
 .photo-thumbs img {
   width: 60px;
   height: 60px;
-  object-fit: cover;
+  object-fit: contain;
+  background-color: rgba(0, 0, 0, 0.04);
   border: 2px solid var(--color-border);
   border-radius: 8px;
 }

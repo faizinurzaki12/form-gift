@@ -18,6 +18,7 @@
           <div class="camera-preview">
             <video ref="videoRef" autoplay playsinline muted class="camera-video"></video>
             <div v-if="countdown > 0" class="countdown-overlay">{{ countdown }}</div>
+            <div v-if="flash" class="flash-overlay"></div>
             <div v-if="!camera.isActive.value" class="cam-waiting">Kamera belum dibuka</div>
           </div>
 
@@ -94,6 +95,7 @@ const videoRef = camera.videoRef
 
 const cameraBusy = ref(false)
 const countdown = ref(0)
+const flash = ref(false)
 const showEditor = ref(false)
 const cameraError = ref('')
 
@@ -154,8 +156,11 @@ async function captureSequence() {
         cameraError.value = 'Gagal mengambil gambar. Pastikan kamera sudah menyala.'
         break
       }
+      flash.value = true
       store.customization.filterBaked = true
       store.addPhoto(dataUrl)
+      await new Promise((resolve) => setTimeout(resolve, 180))
+      flash.value = false
     }
     if (store.photos.length >= requiredCount.value) camera.stop()
   } finally {
@@ -168,10 +173,14 @@ async function captureSequence() {
 function stopSequence() {
   stopRequested.value = true
   countdown.value = 0
+  flash.value = false
 }
 
 async function retakeLast() {
   if (!store.photos.length) return
+  stopRequested.value = true
+  countdown.value = 0
+  flash.value = false
   store.removeLastPhoto()
   store.customization.filterBaked = store.photos.length > 0
   showEditor.value = false
@@ -236,6 +245,13 @@ function goBack() {
   color: #FFFFFF;
   background-color: rgba(0, 0, 0, 0.45);
   font-weight: 600;
+}
+.flash-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: #FFFFFF;
+  opacity: 0.85;
+  pointer-events: none;
 }
 .camera-actions {
   display: flex;

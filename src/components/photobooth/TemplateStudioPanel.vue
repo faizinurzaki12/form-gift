@@ -252,9 +252,10 @@ function apply() {
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: rgba(0, 0, 0, 0.04);
 }
-.preview-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.preview-placeholder { opacity: 0.45; font-family: var(--font-display); }
+.preview-slot img { width: 100%; height: auto; object-fit: contain; display: block; }
+.preview-placeholder { opacity: 0.45; font-family: var(--font-display); padding: 10px 0; }
 .hint { font-size: 0.78rem; opacity: 0.7; margin-top: 6px; }
 .section-title { font-family: var(--font-display); font-size: 1rem; margin-top: var(--space-4); }
 .timer-options { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }

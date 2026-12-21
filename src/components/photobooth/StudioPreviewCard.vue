@@ -131,8 +131,6 @@ const previewFilter = computed(() => (
   flex-direction: column;
   gap: 8px;
   min-height: 180px;
-  max-height: 360px;
-  overflow: hidden;
 }
 .preview-title, .preview-footer {
   text-align: center;
@@ -149,9 +147,10 @@ const previewFilter = computed(() => (
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: rgba(0, 0, 0, 0.04);
 }
-.preview-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.preview-placeholder { opacity: 0.45; font-family: var(--font-display); font-size: 0.85rem; }
+.preview-slot img { width: 100%; height: auto; object-fit: contain; display: block; }
+.preview-placeholder { opacity: 0.45; font-family: var(--font-display); font-size: 0.85rem; padding: 18px 0; }
 .photo-progress { font-family: var(--font-display); font-size: 0.85rem; }
 
 @media (max-width: 760px) {

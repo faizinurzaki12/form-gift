@@ -62,6 +62,7 @@
                   class="camera-video"
                 ></video>
                 <div v-if="countdown > 0 && isHost" class="countdown-overlay">{{ countdown }}</div>
+                <div v-if="flash" class="flash-overlay"></div>
                 <div v-if="!isHost && !connected" class="cam-waiting">
                   {{ waitingPartner ? 'Mencari host...' : 'Menghubungkan...' }}
                 </div>
@@ -98,6 +99,7 @@
                   class="camera-video"
                 ></video>
                 <div v-if="countdown > 0 && !isHost" class="countdown-overlay">{{ countdown }}</div>
+                <div v-if="flash" class="flash-overlay"></div>
                 <div v-if="isHost && !connected" class="cam-waiting">
                   {{ waitingPartner ? 'Mencari partner...' : 'Menghubungkan...' }}
                 </div>
@@ -252,6 +254,7 @@ const presenceUsers = duo.presenceUsers
 
 const cameraBusy = ref(false)
 const countdown = ref(0)
+const flash = ref(false)
 const stopRequested = ref(false)
 const captureError = ref('')
 const copied = ref(false)
@@ -403,9 +406,12 @@ async function captureSequence() {
         captureError.value = 'Gagal mengambil gambar. Pastikan kamera sudah menyala.'
         break
       }
+      flash.value = true
       store.customization.filterBaked = true
       store.addPhoto(dataUrl)
       duo.broadcast('CAPTURE_FRAME', { dataUrl, index: store.photos.length })
+      await sleep(180)
+      flash.value = false
     }
     if (store.photos.length >= total) camera.stop()
   } finally {
@@ -418,6 +424,7 @@ async function captureSequence() {
 function stopSequence() {
   stopRequested.value = true
   countdown.value = 0
+  flash.value = false
   duo.broadcast('SEQUENCE_STOP', {})
 }
 
@@ -427,6 +434,9 @@ async function startCamera() {
 
 async function retake() {
   if (!isHost.value) return
+  stopRequested.value = true
+  countdown.value = 0
+  flash.value = false
   store.removeLastPhoto()
   store.customization.filterBaked = store.photos.length > 0
   showEditor.value = false
@@ -668,6 +678,13 @@ onUnmounted(() => {
   display: flex; align-items: center; justify-content: center;
   color: #FFFFFF; background-color: rgba(0, 0, 0, 0.45); font-weight: 600;
   font-size: 0.8rem;
+}
+.flash-overlay {
+  position: absolute;
+  inset: 0 0 var(--space-6) 0;
+  background-color: #FFFFFF;
+  opacity: 0.85;
+  pointer-events: none;
 }
 .countdown-overlay {
   position: absolute; inset: 0 0 var(--space-6) 0;
