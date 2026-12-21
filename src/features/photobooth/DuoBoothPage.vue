@@ -11,7 +11,7 @@
       <div class="room-header">
         <h1>Photobooth Berdua 📸</h1>
         <p class="subtitle">
-          Pratinjau hasil ada di kiri, kamera live di kanan. Satu klik mengambil semua foto dengan timer 3s atau 5s sebelum tiap jepretan. Host memilih template; Guest mengikuti.
+          Satu klik mengambil semua foto dengan timer 3s atau 5s sebelum tiap jepretan. Host memilih template; Guest mengikuti.
         </p>
         <p class="room-meta">
           Sesi: {{ sessionId }} — Kamu: {{ store.displayName || (isHost ? 'Host' : 'Guest') }} ({{ isHost ? 'host' : 'guest' }})
@@ -36,120 +36,132 @@
       </div>
 
       <div class="studio-layout">
-        <!-- Kiri: pratinjau hasil + pengaturan host -->
-        <div class="studio-left">
-          <div class="squircle-card">
-            <StudioPreviewCard
-              :locked="store.photos.length > 0"
-              :readonly="!isHost"
-              @change-template="changeTemplate"
-            />
-          </div>
-
-          <div v-if="isHost" class="squircle-card host-card">
-            <h2>Kontrol Sesi</h2>
-            <p class="subtitle">Sesi dimulai setelah partner bergabung.</p>
-
-            <label class="field">
-              <span>Posisi Kamera</span>
-              <select v-model="store.cameraMode" class="brutal-input" :disabled="sessionStarted">
-                <option value="together">Bareng (2 kamera)</option>
-                <option value="host">Host saja</option>
-                <option value="guest">Guest saja</option>
-                <option value="alternate">Bergantian per slot</option>
-              </select>
-            </label>
-
-            <div class="camera-actions">
-              <BrutalButton
-                v-if="!sessionStarted"
-                @click="startSession"
-                :disabled="!partnerReady"
-                variant="danger"
-              >
-                {{ partnerReady ? 'Mulai Photobooth' : 'Menunggu partner...' }}
-              </BrutalButton>
-              <template v-else>
-                <BrutalButton
-                  @click="cameraBusy ? stopSequence() : captureSequence()"
-                  :disabled="!cameraBusy && store.photos.length >= requiredCount"
-                  variant="danger"
-                >
-                  {{ cameraBusy ? 'Hentikan' : (store.photos.length > 0 ? 'Foto Berikutnya' : 'Ambil Foto') }}
-                </BrutalButton>
-                <BrutalButton
-                  v-if="!camera.isActive.value || camera.error"
-                  @click="startCamera"
-                  variant="secondary"
-                >
-                  Buka Kamera
-                </BrutalButton>
-                <BrutalButton
-                  v-if="store.photos.length > 0"
-                  @click="retake"
-                  variant="ghost"
-                >
-                  Ambil Ulang
-                </BrutalButton>
-                <BrutalButton
-                  v-if="store.photos.length >= requiredCount"
-                  @click="endSession"
-                  variant="secondary"
-                >
-                  Selesai
-                </BrutalButton>
-              </template>
-            </div>
-            <p v-if="!partnerReady" class="hint">Bagikan link undangan. Sesi bisa dimulai setelah partner bergabung.</p>
-          </div>
-
-          <div v-else class="squircle-card">
-            <h2>Menunggu Host</h2>
-            <p class="subtitle">
-              {{ sessionStarted ? 'Host sudah memulai sesi. Ikuti countdown dan biarkan kamera menyala.' : 'Host belum memulai sesi. Kamera dan mikrofonmu sudah aktif.' }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Kanan: kamera live -->
+        <!-- Card 1: Kamera live (mobile paling atas, lebar penuh) -->
         <div class="studio-camera">
           <div class="squircle-card camera-card">
             <h2>Kamera Live</h2>
-            <p class="subtitle">Mikrofon bisa dimatikan masing-masing di bawah kamera.</p>
+            <p class="subtitle">Kamera kiri Host, kanan Partner. Mikrofon bisa dimatikan di bawah kamera masing-masing.</p>
 
             <div class="camera-grid-live">
-              <div class="camera-preview">
-                <span class="cam-label">Kamu ({{ isHost ? 'Host' : 'Guest' }})</span>
-                <video ref="videoRef" autoplay playsinline muted class="camera-video"></video>
-                <div v-if="countdown > 0" class="countdown-overlay">{{ countdown }}</div>
+              <!-- Kiri: Host -->
+              <div class="camera-preview" :class="{ 'camera-preview--self': isHost }">
+                <span class="cam-label">Host{{ isHost ? ' (Kamu)' : '' }}</span>
+                <video
+                  v-if="isHost"
+                  ref="videoRef"
+                  autoplay
+                  playsinline
+                  muted
+                  class="camera-video"
+                ></video>
+                <video
+                  v-else
+                  ref="remoteVideoRef"
+                  autoplay
+                  playsinline
+                  class="camera-video"
+                ></video>
+                <div v-if="countdown > 0 && isHost" class="countdown-overlay">{{ countdown }}</div>
+                <div v-if="!isHost && !connected" class="cam-waiting">
+                  {{ waitingPartner ? 'Mencari host...' : 'Menghubungkan...' }}
+                </div>
                 <div class="mic-bar">
-                  <span>
-                    Mikrofon kamu:
-                    {{ micReady ? (micMuted ? 'dimatikan' : 'aktif') : 'menunggu izin' }}
-                  </span>
-                  <button
-                    type="button"
-                    class="mic-btn"
-                    :disabled="!micReady"
-                    @click="toggleMic"
-                  >
-                    {{ micMuted ? 'Unmute' : 'Mute' }}
-                  </button>
+                  <template v-if="isHost">
+                    <span>Mikrofon: {{ micReady ? (micMuted ? 'dimatikan' : 'aktif') : 'menunggu izin' }}</span>
+                    <button type="button" class="mic-btn" :disabled="!micReady" @click="toggleMic">
+                      {{ micMuted ? 'Unmute' : 'Mute' }}
+                    </button>
+                  </template>
+                  <template v-else>
+                    <span>Mikrofon host: {{ connected ? 'tersambung' : 'menunggu' }}</span>
+                    <span class="mic-placeholder">—</span>
+                  </template>
                 </div>
               </div>
 
-              <div class="camera-preview">
-                <span class="cam-label">Partner ({{ isHost ? 'Guest' : 'Host' }})</span>
-                <video ref="remoteVideoRef" autoplay playsinline class="camera-video"></video>
-                <div v-if="!connected" class="cam-waiting">
+              <!-- Kanan: Partner/Guest -->
+              <div class="camera-preview" :class="{ 'camera-preview--self': !isHost }">
+                <span class="cam-label">Partner{{ !isHost ? ' (Kamu)' : '' }}</span>
+                <video
+                  v-if="isHost"
+                  ref="remoteVideoRef"
+                  autoplay
+                  playsinline
+                  class="camera-video"
+                ></video>
+                <video
+                  v-else
+                  ref="videoRef"
+                  autoplay
+                  playsinline
+                  muted
+                  class="camera-video"
+                ></video>
+                <div v-if="countdown > 0 && !isHost" class="countdown-overlay">{{ countdown }}</div>
+                <div v-if="isHost && !connected" class="cam-waiting">
                   {{ waitingPartner ? 'Mencari partner...' : 'Menghubungkan...' }}
                 </div>
                 <div class="mic-bar">
-                  <span>Mikrofon partner: {{ connected ? 'tersambung' : 'menunggu' }}</span>
-                  <span class="mic-placeholder">—</span>
+                  <template v-if="!isHost">
+                    <span>Mikrofon: {{ micReady ? (micMuted ? 'dimatikan' : 'aktif') : 'menunggu izin' }}</span>
+                    <button type="button" class="mic-btn" :disabled="!micReady" @click="toggleMic">
+                      {{ micMuted ? 'Unmute' : 'Mute' }}
+                    </button>
+                  </template>
+                  <template v-else>
+                    <span>Mikrofon partner: {{ connected ? 'tersambung' : 'menunggu' }}</span>
+                    <span class="mic-placeholder">—</span>
+                  </template>
                 </div>
               </div>
             </div>
+
+            <div class="camera-actions">
+              <template v-if="isHost">
+                <BrutalButton
+                  v-if="!sessionStarted"
+                  @click="startSession"
+                  :disabled="!partnerReady"
+                  variant="danger"
+                >
+                  {{ partnerReady ? 'Mulai Photobooth' : 'Menunggu partner...' }}
+                </BrutalButton>
+                <template v-else>
+                  <BrutalButton
+                    @click="cameraBusy ? stopSequence() : captureSequence()"
+                    :disabled="!cameraBusy && store.photos.length >= requiredCount"
+                    variant="danger"
+                  >
+                    {{ cameraBusy ? 'Hentikan' : (store.photos.length > 0 ? 'Foto Berikutnya' : 'Ambil Foto') }}
+                  </BrutalButton>
+                  <BrutalButton
+                    v-if="!camera.isActive.value || camera.error"
+                    @click="startCamera"
+                    variant="secondary"
+                  >
+                    Buka Kamera
+                  </BrutalButton>
+                  <BrutalButton
+                    v-if="store.photos.length > 0"
+                    @click="retake"
+                    variant="ghost"
+                  >
+                    Ambil Ulang
+                  </BrutalButton>
+                  <BrutalButton
+                    v-if="store.photos.length >= requiredCount"
+                    @click="endSession"
+                    variant="secondary"
+                  >
+                    Selesai
+                  </BrutalButton>
+                </template>
+              </template>
+              <p v-else class="guest-note">
+                {{ sessionStarted ? 'Sesi berjalan. Ikuti countdown dan biarkan kamera menyala.' : 'Menunggu Host memulai sesi.' }}
+              </p>
+            </div>
+            <p v-if="isHost && !partnerReady && !sessionStarted" class="hint">Bagikan link undangan. Sesi bisa dimulai setelah partner bergabung.</p>
 
             <div class="slot-strip">
               <span
@@ -163,6 +175,26 @@
             </div>
 
             <p v-if="camera.error || captureError" class="error-text">{{ camera.error || captureError }}</p>
+          </div>
+        </div>
+
+        <!-- Card 2 + Card 3 -->
+        <div class="studio-side">
+          <div class="squircle-card">
+            <StudioPreviewCard
+              :locked="store.photos.length > 0"
+              :readonly="!isHost"
+              @change-template="changeTemplate"
+            />
+          </div>
+
+          <div class="squircle-card">
+            <StudioStyleCard
+              :locked="store.photos.length > 0"
+              :readonly="!isHost"
+              :show-camera-mode="true"
+              :session-started="sessionStarted"
+            />
           </div>
         </div>
       </div>
@@ -185,6 +217,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BrutalButton from '../../components/ui/BrutalButton.vue'
 import StudioPreviewCard from '../../components/photobooth/StudioPreviewCard.vue'
+import StudioStyleCard from '../../components/photobooth/StudioStyleCard.vue'
 import StripEditor from '../../components/photobooth/StripEditor.vue'
 import { useCamera } from '../../composables/useCamera.js'
 import { useDuoBooth } from '../../composables/useDuoBooth.js'
@@ -587,7 +620,7 @@ onUnmounted(() => {
 .room-header { margin-bottom: var(--space-5); }
 .room-meta { opacity: 0.7; font-size: 0.85rem; margin-top: 6px; }
 .subtitle { opacity: 0.7; font-size: 0.9rem; line-height: 1.5; }
-.share-row h2, .status-row, .host-card h2, .camera-card h2 { font-family: var(--font-display); }
+.share-row h2, .status-row, .camera-card h2 { font-family: var(--font-display); }
 .share-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-2); }
 .share-url { font-size: 0.8rem; opacity: 0.6; word-break: break-all; }
 .status-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
@@ -602,20 +635,18 @@ onUnmounted(() => {
 
 .studio-layout {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
   gap: var(--space-5);
   align-items: start;
 }
-.studio-left { order: 1; display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .studio-camera { order: 2; display: flex; flex-direction: column; min-width: 0; }
-.host-card h2 { margin-bottom: var(--space-2); }
-.field { display: flex; flex-direction: column; gap: 6px; margin-top: var(--space-3); }
-.field span { font-family: var(--font-display); font-size: 0.85rem; }
-.camera-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
-.hint { font-size: 0.78rem; opacity: 0.7; margin-top: 6px; }
+.studio-side { order: 1; display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.camera-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; justify-content: center; margin-top: var(--space-4); }
+.hint { font-size: 0.78rem; opacity: 0.7; margin-top: 6px; text-align: center; }
+.guest-note { font-size: 0.9rem; opacity: 0.8; font-family: var(--font-display); }
 
 .camera-card h2 { margin-bottom: var(--space-2); }
-.camera-grid-live { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.camera-grid-live { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-3); }
 .camera-preview {
   position: relative;
   border: var(--border-width) solid var(--color-border);
@@ -679,25 +710,24 @@ onUnmounted(() => {
 .complete-bar h2 { font-family: var(--font-display); margin-bottom: 2px; }
 
 @media (max-width: 760px) {
-  .studio-layout {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: var(--space-3);
-  }
+  .studio-layout { grid-template-columns: 1fr; gap: var(--space-4); }
   .studio-camera { order: 1; }
-  .studio-left { order: 2; }
-  .camera-grid-live { gap: 6px; }
-  .camera-preview { max-height: 120px; }
+  .studio-side { order: 2; gap: var(--space-4); }
   .camera-card > .subtitle { display: none; }
-  .cam-label { top: 4px; left: 4px; padding: 2px 5px; font-size: 0.6rem; }
-  .mic-bar { padding: 3px 4px; font-size: 0.58rem; }
-  .mic-btn { padding: 2px 6px; font-size: 0.6rem; }
-  .countdown-overlay { font-size: 2rem; text-shadow: 2px 2px 0 var(--color-ink); }
-  .slot-chip { padding: 4px 7px; font-size: 0.65rem; }
+  .camera-grid-live { gap: 8px; }
+  .camera-preview { max-height: none; }
+  .cam-label { top: 6px; left: 6px; padding: 3px 6px; font-size: 0.68rem; }
+  .mic-bar { padding: 4px 6px; font-size: 0.65rem; }
+  .mic-btn { padding: 3px 8px; font-size: 0.65rem; }
+  .countdown-overlay { font-size: 2.6rem; text-shadow: 2px 2px 0 var(--color-ink); }
+  .slot-chip { padding: 5px 8px; font-size: 0.7rem; }
+  .camera-actions { gap: var(--space-2); }
 }
 
 @media (max-width: 480px) {
-  .studio-layout { grid-template-columns: 42% minmax(0, 1fr); gap: 8px; }
-  .camera-preview { max-height: 92px; }
   .camera-card { padding: var(--space-3); }
+  .camera-grid-live { gap: 6px; }
+  .cam-label { font-size: 0.62rem; }
+  .mic-bar { font-size: 0.58rem; }
 }
 </style>

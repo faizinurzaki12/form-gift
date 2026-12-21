@@ -5,20 +5,12 @@
     <div class="room-header">
       <h1>Photobooth Sendiri 📸</h1>
       <p class="subtitle">
-        Pratinjau hasil ada di kiri, kamera di kanan. Satu klik mengambil semua foto tersisa dengan timer 3s atau 5s sebelum tiap jepretan.
+        Satu klik mengambil semua foto dengan timer 3s atau 5s sebelum tiap jepretan. Atur style, lalu mulai foto.
       </p>
     </div>
 
     <div class="studio-layout">
-      <!-- Kiri: pratinjau hasil + pengaturan template -->
-      <div class="studio-preview squircle-card">
-        <StudioPreviewCard
-          :locked="store.photos.length > 0"
-          @change-template="changeTemplate"
-        />
-      </div>
-
-      <!-- Kanan: kamera -->
+      <!-- Card 1: Kamera (mobile paling atas, desktop kanan) -->
       <div class="studio-camera">
         <div class="squircle-card camera-card">
           <h2>Kamera</h2>
@@ -56,6 +48,20 @@
           <p v-if="camera.error || cameraError" class="error-text">{{ camera.error || cameraError }}</p>
         </div>
       </div>
+
+      <!-- Card 2 + Card 3 (mobile: bawah kamera) -->
+      <div class="studio-side">
+        <div class="squircle-card">
+          <StudioPreviewCard
+            :locked="store.photos.length > 0"
+            @change-template="changeTemplate"
+          />
+        </div>
+
+        <div class="squircle-card">
+          <StudioStyleCard :locked="store.photos.length > 0" />
+        </div>
+      </div>
     </div>
 
     <div v-if="store.photos.length >= requiredCount" class="squircle-card complete-bar">
@@ -75,6 +81,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import BrutalButton from '../../components/ui/BrutalButton.vue'
 import StudioPreviewCard from '../../components/photobooth/StudioPreviewCard.vue'
+import StudioStyleCard from '../../components/photobooth/StudioStyleCard.vue'
 import StripEditor from '../../components/photobooth/StripEditor.vue'
 import { useCamera } from '../../composables/useCamera.js'
 import { usePhotoboothStore } from '../../stores/photobooth.store.js'
@@ -188,12 +195,12 @@ function goBack() {
 .subtitle { opacity: 0.7; font-size: 0.9rem; line-height: 1.5; }
 .studio-layout {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
   gap: var(--space-5);
   align-items: start;
 }
-.studio-preview { order: 1; min-width: 0; }
 .studio-camera { order: 2; display: flex; flex-direction: column; min-width: 0; }
+.studio-side { order: 1; display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .camera-card { text-align: center; }
 .camera-card h2 { font-family: var(--font-display); margin-bottom: var(--space-2); }
 .camera-preview {
@@ -250,21 +257,15 @@ function goBack() {
 .complete-bar h2 { font-family: var(--font-display); margin-bottom: 2px; }
 
 @media (max-width: 760px) {
-  .studio-layout {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: var(--space-3);
-  }
+  .studio-layout { grid-template-columns: 1fr; gap: var(--space-4); }
   .studio-camera { order: 1; }
-  .studio-preview { order: 2; }
-  .camera-preview { max-height: 150px; }
-  .countdown-overlay { font-size: 2.6rem; text-shadow: 2px 2px 0 var(--color-ink); }
-  .camera-actions { flex-direction: column; gap: var(--space-2); }
+  .studio-side { order: 2; gap: var(--space-4); }
+  .camera-card > .subtitle { display: none; }
+  .camera-preview { max-height: none; }
+  .countdown-overlay { font-size: 3.2rem; text-shadow: 2px 2px 0 var(--color-ink); }
 }
 
 @media (max-width: 480px) {
-  .studio-layout { grid-template-columns: 42% minmax(0, 1fr); gap: 8px; }
-  .camera-preview { max-height: 110px; }
   .camera-card { padding: var(--space-3); }
-  .camera-card > .subtitle { display: none; }
 }
 </style>

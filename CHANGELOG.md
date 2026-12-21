@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2.19.0 - 2026-12-21
+
+- Fix: Diskusi 10 - layout photobooth mobile dirapikan menjadi urutan Card 1 Kamera, Card 2 Pratinjau Hasil, Card 3 Edit Style untuk Solo dan Duo.
+- Fix: Card kamera live di Duo tetap menampilkan Host kiri dan Partner kanan, dengan tombol aksi foto di bawah kamera.
+- Refactor: `StudioPreviewCard` dipisah dari kontrol style; kontrol orientasi/timer/filter/bingkai/warna dipindah ke `StudioStyleCard` agar struktur kartu mobile konsisten.
+- Test: Build dan unit test lulus.
+
 ## 2.18.0 - 2026-12-20
 
 - Feat: Diskusi 9 - satu klik kamera mengambil semua slot foto tersisa secara otomatis, dengan countdown 3s/5s sebelum tiap jepretan, berlaku untuk Solo dan Duo.
